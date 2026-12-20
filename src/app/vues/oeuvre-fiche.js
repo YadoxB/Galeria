@@ -1845,6 +1845,7 @@ export async function rendreOeuvreFiche(contenu, params) {
         hauteur: dimPo.h || 0,
         largeur: dimPo.l || 0,
         medium: elMedium?.value || '',
+        support: form.elements.support?.value || '', // papier : pas de cadre
         format: elFormat?.value || '',
         type: form.elements.type?.value || '',
         prix: elPrix?.value || '', // cote « prix fixe » : le prix de l'artiste s'en déduit
@@ -1880,7 +1881,7 @@ export async function rendreOeuvreFiche(contenu, params) {
       zonePrixSuggere.innerHTML = `
         <div class="prix-suggere prix-suggere-actif">
           <div class="prix-suggere-entete">
-            <span class="prix-suggere-libelle">${marqueEcrase}Prix courant (encadré)</span>
+            <span class="prix-suggere-libelle">${marqueEcrase}Prix courant (${res.sans_cadre ? 'sans cadre' : 'encadré'})</span>
             <span class="prix-suggere-valeur">${res.prix_courant.toLocaleString('fr-CA')} $</span>
             <button type="button" class="btn-action btn-secondaire-action" id="btn-utiliser-prix-suggere">${ech(libelleBouton)}</button>
           </div>
@@ -1888,7 +1889,7 @@ export async function rendreOeuvreFiche(contenu, params) {
             // Masqué : on retire aussi « (cote courante = préf + 2 $) », qui
             // laisserait déduire le tarif préférentiel de tête.
             ech(masquerPrixPref ? res.formule_courant.replace(/\s*\(cote courante[^)]*\)/, '') : res.formule_courant)}</p>
-          ${masquerPrixPref ? '' : `<p class="prix-suggere-formule">Préférentiel (sans cadre) : <strong>${res.prix_preferentiel.toLocaleString('fr-CA')} $</strong></p>`}
+          ${masquerPrixPref || res.sans_cadre ? '' : `<p class="prix-suggere-formule">Préférentiel (sans cadre) : <strong>${res.prix_preferentiel.toLocaleString('fr-CA')} $</strong></p>`}
         </div>
       `;
       const btnUtiliser = zonePrixSuggere.querySelector('#btn-utiliser-prix-suggere');
@@ -1920,7 +1921,7 @@ export async function rendreOeuvreFiche(contenu, params) {
         zonePrixSuggere.innerHTML = `
           <div class="prix-suggere prix-suggere-actif" data-prix-fixe>
             <div class="prix-suggere-entete" data-fixe-entete>
-              <span class="prix-suggere-libelle"><span class="prix-suggere-note" data-fixe-note></span>Prix courant (encadré)</span>
+              <span class="prix-suggere-libelle"><span class="prix-suggere-note" data-fixe-note></span><span data-fixe-libelle></span></span>
               <span class="prix-suggere-valeur" data-fixe-valeur></span>
               <button type="button" class="btn-action btn-secondaire-action" data-fixe-reappliquer>Réappliquer</button>
             </div>
@@ -1945,6 +1946,9 @@ export async function rendreOeuvreFiche(contenu, params) {
         });
       }
       const elArtiste = zone.querySelector('#f-prix-artiste');
+      // Le libellé suit le support et le médium : la zone n'est bâtie qu'une
+      // fois, et une œuvre passée « sur papier » en cours de saisie n'a plus de cadre.
+      zone.querySelector('[data-fixe-libelle]').textContent = `Prix courant (${res.sans_cadre ? 'sans cadre' : 'encadré'})`;
 
       // Première lecture (ou prix régulier tapé à la main) : le prix de l'artiste
       // se déduit du prix régulier, comme sur la facture.
@@ -1962,7 +1966,7 @@ export async function rendreOeuvreFiche(contenu, params) {
         entete.style.display = 'none';
         formule.textContent = res.cadre > 0
           ? `Tapez le prix de l'artiste : Galeria ajoute le ${res.formule_cadre}.`
-          : 'Tapez le prix de l\'artiste : pas de cadre pour une sculpture ou une reproduction, le prix régulier sera le même.';
+          : `Tapez le prix de l'artiste : ${res.formule_cadre}, le prix régulier sera le même.`;
         return;
       }
       entete.style.display = '';
@@ -1996,7 +2000,7 @@ export async function rendreOeuvreFiche(contenu, params) {
         rendrePrixSuggere();
       });
     }
-    [elHauteur, elLargeur, elFormat, elMedium, form.elements.type].forEach((el) => {
+    [elHauteur, elLargeur, elFormat, elMedium, form.elements.type, form.elements.support].forEach((el) => {
       if (el) el.addEventListener('input', rendrePrixSuggere);
       if (el && el.tagName === 'SELECT') el.addEventListener('change', rendrePrixSuggere);
     });

@@ -1,14 +1,18 @@
 import { naviguer } from '../router.js';
-import { ech, pluriel, formaterPrix, formaterDate, badgeStatut, urlPhoto, nomComplet, nettoyerErreur, ETAPES_GALERIE } from '../commun.js';
+import { ech, pluriel, formaterPrix, formaterDate, badgeStatut, urlPhoto, nomComplet, nettoyerErreur, ETAPES_GALERIE, ICO_CERTIFICAT } from '../commun.js';
 import { chargerConfig } from '../marque.js';
 
-// Icônes du stepper « Commandes non complétées » (SVG inline, stroke courant)
+// Icônes du stepper « Commandes non complétées » (SVG inline, stroke courant).
+// `court` : le libellé abrégé, montré quand la carte est trop étroite pour cinq
+// mots entiers (voir .commande-stepper-cycle dans styles.css). Mêmes
+// abréviations que les en-têtes du rapport.
 const ICONE_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
 const etapes = [
-  { lbl: 'Paiement',  icone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>' },
-  { lbl: 'Emballage', icone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l2-4h12l2 4"/><rect x="4" y="8" width="16" height="12" rx="1"/><line x1="12" y1="4" x2="12" y2="20"/></svg>' },
-  { lbl: 'Envoi',     icone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>' },
-  { lbl: 'Livraison', icone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>' },
+  { lbl: 'Paiement', court: 'Paie.', icone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>' },
+  { lbl: 'Certificat', court: 'Cert.', icone: ICO_CERTIFICAT },
+  { lbl: 'Emballage', court: 'Emb.', icone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l2-4h12l2 4"/><rect x="4" y="8" width="16" height="12" rx="1"/><line x1="12" y1="4" x2="12" y2="20"/></svg>' },
+  { lbl: 'Envoi', court: 'Envoi', icone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>' },
+  { lbl: 'Livraison', court: 'Livr.', icone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>' },
 ];
 
 // Étapes de préparation (Sage → Stock → Site) pour le bloc « Œuvres en préparation »
@@ -260,6 +264,7 @@ function remplirCommandesNonCompletees(contenu, commandes) {
   const stepper = (v) => {
     const etats = [
       v.paiement_statut === 'recu' ? 'fait' : v.paiement_statut === 'partiel' ? 'partiel' : 'attente',
+      v.certificat_date ? 'fait' : 'attente',
       v.emballage_date ? 'fait' : 'attente',
       v.envoi_date ? 'fait' : 'attente',
       v.livraison_date ? 'fait' : 'attente',
@@ -270,11 +275,11 @@ function remplirCommandesNonCompletees(contenu, commandes) {
       const conn = i < etapes.length - 1
         ? `<span class="commande-conn ${etat === 'fait' && etats[i + 1] === 'fait' ? 'fait' : ''}"></span>`
         : '';
-      return `<span class="commande-step ${etat}"><span class="rond">${icone}</span><span class="lbl">${e.lbl}</span></span>${conn}`;
+      return `<span class="commande-step ${etat}" title="${e.lbl}"><span class="rond">${icone}</span><span class="lbl"><span class="lbl-long">${e.lbl}</span><span class="lbl-court">${e.court}</span></span></span>${conn}`;
     }).join('');
   };
   // Tâches de la galerie. Sans cette ligne, une vente livrée dont l'artiste
-  // n'est pas payé apparaîtrait ici avec ses quatre coches vertes, sans qu'on
+  // n'est pas payé apparaîtrait ici avec ses cinq coches vertes, sans qu'on
   // comprenne pourquoi elle est encore dans la liste.
   const ligneGalerie = (v) => {
     const reste = ETAPES_GALERIE.filter((e) => !v[`${e.cle}_date`]);
@@ -296,7 +301,7 @@ function remplirCommandesNonCompletees(contenu, commandes) {
             <p class="dashboard-ligne-meta">${ech(client)}${v.numero_facture ? ' · ' + ech(v.numero_facture) : ''}</p>
           </div>
         </div>
-        <div class="commande-stepper" aria-label="Étapes du cycle de vie">${stepper(v)}</div>
+        <div class="commande-stepper commande-stepper-cycle" aria-label="Étapes du cycle de vie">${stepper(v)}</div>
         ${ligneGalerie(v)}
       </button>
     `;

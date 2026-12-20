@@ -27,9 +27,10 @@ function fmtPrix(n) {
 export function construireLignesAnnexe(artiste, oeuvres) {
   return oeuvres.map((o) => {
     // Type et prix servent à la cote « prix fixe » : sans cadre = prix moins le cadre.
+    // Type, médium et support disent si l'œuvre s'encadre (raisonSansCadre).
     const calc = calculerPrixSuggere({
       artiste,
-      oeuvre: { hauteur: o.hauteur, largeur: o.largeur, medium: o.medium, format: o.format, type: o.type, prix: o.prix },
+      oeuvre: { hauteur: o.hauteur, largeur: o.largeur, medium: o.medium, support: o.support, format: o.format, type: o.type, prix: o.prix },
     });
     const prixSansCadre = calc ? calc.prix_preferentiel : null;
     // À défaut de cote applicable, on retombe sur le prix enregistré pour la

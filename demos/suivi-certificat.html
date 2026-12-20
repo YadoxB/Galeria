@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Maquette — Suivi : étape « Certificat » et numéro d'œuvre</title>
+<!-- Les VRAIES feuilles de style de l'application : la maquette montre ce que
+     l'écran donnera, elle ne l'imite pas. Toutes les données sont FICTIVES. -->
+<link rel="stylesheet" href="../src/theme.css">
+<link rel="stylesheet" href="../src/styles.css">
+<style>
+  body{padding:30px 34px;overflow:auto;height:auto;user-select:text;}
+  .doc{max-width:1284px;margin:0 auto;}
+  h1{font-family:var(--font-titre);font-weight:500;font-size:30px;margin:0 0 8px;}
+  .sous{color:var(--slate);font-size:14px;line-height:1.65;margin:0 0 6px;max-width:940px;}
+  .journal{background:#fff;border:1px solid var(--mist);border-radius:14px;padding:16px 21px;margin-top:18px;}
+  .journal h4{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--stone);
+              margin:0 0 9px;font-weight:700;}
+  .journal ul{margin:0;padding-left:19px;font-size:13.5px;color:var(--slate);line-height:1.8;}
+  .journal em{color:var(--ink);font-style:normal;font-weight:600;}
+  .maquette{background:var(--soft-ivory);border:1px dashed var(--mist);border-radius:16px;padding:20px;margin-top:12px;}
+  /* Le cadre a la largeur que la page Suivi a VRAIMENT dans l'application :
+     largeur de la fenêtre, moins la barre latérale (250 px) et les marges (96 px). */
+  .cadre{width:var(--w,1240px);max-width:100%;margin:0 auto;}
+  .commandes{display:flex;flex-direction:column;gap:8px;margin-top:14px;}
+  .faux-chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+  .faux-chips .t{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--stone);
+                 font-weight:700;margin-right:4px;min-width:74px;}
+  .faux-chips button{font-family:var(--font-ui);font-size:12.5px;border:1px solid var(--mist);
+    background:#fff;border-radius:999px;padding:5px 13px;cursor:pointer;color:var(--slate);}
+  .faux-chips button.on{background:var(--gallery-navy);border-color:var(--gallery-navy);color:#fff;}
+  .faux-chips .remettre{margin-left:auto;}
+  .note-scene{font-size:13px;color:#7a4a00;background:#fff8e8;border:1px solid #e8d9a8;border-radius:10px;
+              padding:8px 12px;margin:0 0 14px;}
+  .note-scene:empty{display:none;}
+  .vue-suivi{max-width:none;}
+  .suivi-onglets button{cursor:default;}
+
+/* =====================================================================
+   PROPOSITION — à reporter dans src/styles.css.
+   La règle « fenêtre étroite » suit maintenant la largeur de la PAGE
+   (requête de conteneur) et non plus celle de la fenêtre : elle remplace
+   le bloc @media (max-width: 1200px) de la section Suivi.
+   ===================================================================== */
+  .vue-suivi{container:suivi / inline-size;}
+
+  /* Numéro d'œuvre sur une ligne de vente. */
+  .suivi-col-titre .n{font-size:12px;color:var(--slate);margin:3px 0 0;letter-spacing:.02em;white-space:nowrap;
+                      font-variant-numeric:tabular-nums;}
+  .suivi-col-titre .a .inv{color:var(--ink);font-weight:600;letter-spacing:.02em;}
+
+  /* Tuile « Certificats à produire ». */
+  .suivi-ico.certifier{background:rgba(201,154,61,.16);color:#8a6d15;}
+
+  /* Au passage : la tuile « Artistes à payer » n'a jamais eu son carré de couleur. */
+  .mode-propose .suivi-ico.artistes{background:#F4E3D8;color:var(--terracotta);}
+
+  /* Large : une seule rangée (inchangé). Redit ici pour annuler l'ancien @media. */
+  .suivi-ligne.post{grid-template-columns:52px minmax(0,1.4fr) minmax(0,1fr) 2.4fr auto;}
+  .suivi-ligne.post .suivi-stepper{grid-column:auto;grid-row:auto;}
+  .suivi-ligne.post .suivi-col-fin{grid-column:auto;grid-row:auto;min-width:140px;}
+  .suivi-col-fin-classer{flex-direction:column;align-items:flex-end;gap:7px;}
+
+  /* Étroit : avec cinq étapes, les ronds ne tiennent plus à côté du texte.
+     Ils passent sur leur propre rangée, sous le titre ; la prochaine étape
+     reste en haut à droite. */
+  @container suivi (max-width: 930px){
+    .suivi-ligne{row-gap:10px;}
+    .suivi-ligne.post{grid-template-columns:52px minmax(0,1.4fr) minmax(0,1fr) minmax(168px,auto);}
+    .suivi-ligne.post .suivi-stepper{grid-column:2 / -1;grid-row:2;}
+    /* Ajouté au banc, dans la vraie app : les deux rangées côte à côte quand la page le permet. */
+    .mode-propose .suivi-ligne.post .suivi-stepper-double{flex-direction:row;flex-wrap:wrap;gap:6px 28px;}
+    .suivi-ligne.post .suivi-col-fin{grid-column:4;grid-row:1;min-width:0;}
+    .suivi-col-fin-classer{flex-direction:row;align-items:center;justify-content:flex-end;gap:12px;}
+  }
+
+/* ===== Pour la maquette seulement : l'écran d'AUJOURD'HUI en fenêtre étroite
+   (l'ancien @media, rejoué à la largeur du cadre). ===== */
+  @container suivi (max-width: 854px){
+    .mode-actuel .suivi-ligne.post .suivi-stepper{grid-column:4;grid-row:1;}
+    .mode-actuel .suivi-ligne.post .suivi-col-fin{grid-column:4;grid-row:2;}
+  }
+  @container suivi (min-width: 854.01px) and (max-width: 930px){
+    .mode-actuel .suivi-ligne.post{grid-template-columns:52px minmax(0,1.4fr) minmax(0,1fr) 2.4fr auto;}
+    .mode-actuel .suivi-ligne.post .suivi-stepper{grid-column:auto;grid-row:auto;}
+    .mode-actuel .suivi-ligne.post .suivi-col-fin{grid-column:auto;grid-row:auto;min-width:140px;}
+  }
+</style>
+</head>
+<body>
+<div class="doc">
+
+<h1>Suivi : étape « Certificat » et numéro d'œuvre</h1>
+<p class="sous">Demandes de Joanne des 5 et 10 décembre : ajouter l'étape « Certificat » entre « Paiement » et
+« Emballage », ne compter une œuvre « à expédier » que si elle est payée, certifiée et emballée, et afficher le
+numéro de l'œuvre. <strong>Essayez</strong> : cliquez sur les ronds pour voir les compteurs bouger, et tapez un numéro
+dans la recherche. Toutes les œuvres et tous les clients ci-dessous sont <strong>fictifs</strong>.</p>
+
+<div class="commandes" id="commandes">
+  <div class="faux-chips">
+    <span class="t">Montrer</span>
+    <button type="button" data-mode="propose" class="on">Proposé</button>
+    <button type="button" data-mode="actuel">Aujourd'hui</button>
+    <button type="button" class="remettre" id="remettre">Tout remettre à zéro</button>
+  </div>
+  <div class="faux-chips" id="chips-numero">
+    <span class="t">Numéro</span>
+    <button type="button" data-numero="A" class="on">A — Sur sa propre ligne</button>
+    <button type="button" data-numero="B">B — Devant l'artiste</button>
+  </div>
+  <div class="faux-chips">
+    <span class="t">Fenêtre</span>
+    <button type="button" data-largeur="1240" class="on">Grand écran</button>
+    <button type="button" data-largeur="1020">Portable (1366 px)</button>
+    <button type="button" data-largeur="678">La plus petite (1024 px)</button>
+  </div>
+</div>
+
+<div class="maquette">
+  <p class="note-scene" id="note"></p>
+  <div class="cadre" id="cadre">
+    <div class="vue-suivi mode-propose" id="vue">
+      <div class="entete-page entete-page--simple">
+        <h2 class="entete-page-titre">Suivi</h2>
+        <div class="entete-page-recherche-wrap">
+          <div class="recherche-pillule">
+            <svg class="recherche-icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/>
+            </svg>
+            <input type="search" id="recherche" autocomplete="off">
+          </div>
+        </div>
+      </div>
+      <div class="suivi-files-wrap" id="files"></div>
+      <div class="suivi-onglets">
+        <button type="button" class="actif" id="bt-actif"></button>
+        <button type="button">Complétées (12)</button>
+      </div>
+      <div id="corps"></div>
+    </div>
+  </div>
+</div>
+
+<div class="journal">
+  <h4>Ce que la proposition change</h4>
+  <ul>
+    <li><em>Une cinquième étape pour le client</em> : Paiement, Certificat, Emballage, Envoi, Livraison. Elle se coche à la main comme les autres, et <em>toute seule</em> quand Galeria produit le certificat de la vente.</li>
+    <li><em>Le bloc « Expédition » suit l'ordre des étapes.</em> Une vente n'apparaît que dans la tuile de sa prochaine étape : à encaisser, puis certificat à produire, puis à emballer, puis à expédier.</li>
+    <li><em>« À expédier » ne compte plus une œuvre emballée mais pas payée.</em> Regardez « Hiver à Lévis » : aujourd'hui elle compte dans « À encaisser » et dans « À expédier » ; proposé, seulement dans « À encaisser ».</li>
+    <li><em>Le numéro de l'œuvre est affiché</em> sur chaque commande (deux façons proposées, A et B). La recherche le trouvait déjà ; le champ le dit maintenant.</li>
+    <li><em>La facture et la date sont sur deux lignes.</em> Avec cinq ronds, il reste moins de place pour le texte sur un portable : la date ne se coupe plus en deux.</li>
+    <li><em>Fenêtre la plus petite</em> : cinq ronds ne tiennent plus à côté du texte. Ils passent sous le titre, et le nom du client reste lisible.</li>
+    <li><em>Au passage</em> : la tuile « Artistes à payer » reçoit son carré de couleur, qui lui manquait.</li>
+    <li><em>Les ventes déjà emballées, envoyées ou terminées</em> seront marquées « certificat fait » à la mise à jour : aucune ne reviendra dans les commandes en cours.</li>
+  </ul>
+</div>
+
+</div>
+
+<script>
+const ICO = {
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+  fleche: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>',
+  sage: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>',
+  stock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8H3l1.2-4h15.6L21 8z"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"/><line x1="9.5" y1="12" x2="14.5" y2="12"/></svg>',
+  site: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
+  paiement: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>',
+  // NOUVEAU : le certificat (une médaille et son ruban).
+  certificat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.5 12.9 17 22l-5-3-5 3 1.5-9.1"/></svg>',
+  emballage: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l2-4h12l2 4"/><rect x="4" y="8" width="16" height="12" rx="1"/><line x1="12" y1="4" x2="12" y2="20"/></svg>',
+  envoi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>',
+  livraison: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>',
+  sageInactif: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><line x1="4" y1="20" x2="20" y2="4"/></svg>',
+  google: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="5" y1="19" x2="19" y2="5"/></svg>',
+  artiste: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6"/><path d="M17 14v6"/><path d="M14.5 16.5c0-1 1-1.5 2.5-1.5s2.5.5 2.5 1.5-1 1.3-2.5 1.5-2.5.5-2.5 1.5 1 1.5 2.5 1.5 2.5-.5 2.5-1.5"/></svg>',
+};
+
+const ETAPES = {
+  paiement: ['Paiement', ICO.paiement], certificat: ['Certificat', ICO.certificat],
+  emballage: ['Emballage', ICO.emballage], envoi: ['Envoi', ICO.envoi], livraison: ['Livraison', ICO.livraison],
+  sage_inactif: ['Inactive dans Sage', ICO.sageInactif], google_retire: ['M.A.J. site', ICO.google],
+  artiste_paye: ['Artiste payé', ICO.artiste],
+};
+const GALERIE = ['sage_inactif', 'google_retire', 'artiste_paye'];
+const CLIENT = {
+  propose: ['paiement', 'certificat', 'emballage', 'envoi', 'livraison'],
+  actuel: ['paiement', 'emballage', 'envoi', 'livraison'],
+};
+
+const coches = (...cles) => Object.fromEntries(cles.map((c) => [c, true]));
+// ⚠ Œuvres, artistes, clients et factures inventés.
+const depart = () => [
+  { id: 'v1', titre: "Lumière d'automne", artiste: 'Anne Lacasse', inv: 'ANL2301', client: 'Zoé Bouchard', facture: 'FC-2026-052', date: '2 décembre 2026',
+    fait: coches('paiement', 'sage_inactif') },
+  { id: 'v2', titre: 'Le fleuve en mars', artiste: 'Julien Moreau', inv: 'JUM1987', client: 'Alain Tremblay', facture: 'FC-2026-053', date: '4 décembre 2026',
+    fait: coches('paiement', 'certificat', 'sage_inactif', 'google_retire') },
+  { id: 'v3', titre: 'Hiver à Lévis', artiste: 'Sylvie Roy', inv: 'SYR2144', client: 'Rose Élie', facture: 'FC-2026-054', date: '6 décembre 2026',
+    fait: coches('emballage') },
+  { id: 'v4', titre: 'Les érables', artiste: 'Anne Lacasse', inv: 'ANL2289', client: 'Luc Côté', facture: 'FC-2026-049', date: '24 novembre 2026',
+    fait: coches('paiement', 'certificat', 'emballage', 'sage_inactif', 'google_retire') },
+  { id: 'v5', titre: 'Marée basse, Kamouraska', artiste: 'Marc-Antoine Vertefeuille', inv: 'MAV412', client: 'Chantal Dubé-Lemieux', facture: 'FC-2026-047', date: '18 novembre 2026',
+    fait: coches('paiement', 'certificat', 'emballage', 'envoi', 'sage_inactif', 'google_retire', 'artiste_paye') },
+];
+
+const etat = { mode: 'propose', numero: 'A', filtre: '', ventes: depart() };
+const corps = document.getElementById('corps');
+const ech = (s) => String(s ?? '').replace(/[&<>"]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
+const sansAccents = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+const etapesClient = () => CLIENT[etat.mode];
+const toutes = () => [...etapesClient(), ...GALERIE];
+const complete = (v) => toutes().every((c) => v.fait[c]);
+
+function steppeur(cles, v) {
+  return cles.map((cle, i) => {
+    const [lbl, icone] = ETAPES[cle];
+    const fait = !!v.fait[cle];
+    const conn = i < cles.length - 1 ? `<span class="suivi-conn ${fait && v.fait[cles[i + 1]] ? 'fait' : ''}"></span>` : '';
+    return `<span class="suivi-step ${fait ? 'fait' : 'attente'}"><button type="button" class="suivi-rond" data-id="${v.id}" data-cle="${cle}" title="Changer le statut">${fait ? ICO.check : icone}</button><span class="suivi-lbl">${lbl}</span></span>${conn}`;
+  }).join('');
+}
+
+function blocTitre(v) {
+  if (etat.mode === 'actuel') return `<p class="o">${ech(v.titre)}</p><p class="a">${ech(v.artiste)}</p>`;
+  if (etat.numero === 'B') return `<p class="o">${ech(v.titre)}</p><p class="a"><span class="inv">${ech(v.inv)}</span>&nbsp;&middot;&nbsp;${ech(v.artiste)}</p>`;
+  return `<p class="o">${ech(v.titre)}</p><p class="a">${ech(v.artiste)}</p><p class="n">Nº ${ech(v.inv)}</p>`;
+}
+
+function ligneVente(v) {
+  const prochaine = toutes().find((c) => !v.fait[c]);
+  const fin = complete(v)
+    ? `<div class="suivi-col-fin suivi-col-fin-classer"><span class="suivi-etat-ok">${ICO.check} Terminée</span><button type="button" class="btn-action btn-secondaire-action">Classer</button></div>`
+    : `<div class="suivi-col-fin"><span class="suivi-chip-prochaine">${ICO.fleche}${ech(ETAPES[prochaine][0])}</span></div>`;
+  return `
+    <div class="suivi-ligne post" data-ligne="${v.id}">
+      <div class="suivi-vignette"><span>&#9635;</span></div>
+      <div class="suivi-col-titre">${blocTitre(v)}</div>
+      <div class="suivi-col-client"><p class="c">${ech(v.client)}</p>${etat.mode === 'actuel'
+        ? `<p class="f">${ech(v.facture)} · ${ech(v.date)}</p>`
+        : `<p class="f">${ech(v.facture)}</p><p class="f">${ech(v.date)}</p>`}</div>
+      <div class="suivi-stepper suivi-stepper-double">
+        <div class="suivi-stepper-rangee"><span class="suivi-stepper-lib">Client</span>${steppeur(etapesClient(), v)}</div>
+        <div class="suivi-stepper-rangee"><span class="suivi-stepper-lib">Galerie</span>${steppeur(GALERIE, v)}</div>
+      </div>
+      ${fin}
+    </div>`;
+}
+
+const tuile = (cls, ico, val, lbl) => `<div class="suivi-file-tuile"><div class="suivi-ico ${cls}">${ico}</div><div><div class="val">${val}</div><div class="lbl">${lbl}</div></div></div>`;
+
+function tuilesExpedition(cs) {
+  const n = (f) => cs.filter(f).length;
+  const paye = (v) => !!v.fait.paiement;
+  if (etat.mode === 'actuel') {
+    // Les règles d'aujourd'hui (src/app/vues/suivi.js) : « À expédier » ne
+    // regarde que l'emballage.
+    return tuile('encaisser', ICO.paiement, n((v) => !paye(v)), 'À encaisser')
+      + tuile('emballer', ICO.emballage, n((v) => paye(v) && !v.fait.emballage), 'À emballer')
+      + tuile('expedier', ICO.envoi, n((v) => v.fait.emballage && !v.fait.envoi), 'À expédier')
+      + tuile('livrer', ICO.livraison, n((v) => v.fait.envoi && !v.fait.livraison), 'À livrer');
+  }
+  // PROPOSÉ : chaque tuile attend que les étapes d'avant soient faites.
+  const certifie = (v) => paye(v) && !!v.fait.certificat;
+  const emballe = (v) => certifie(v) && !!v.fait.emballage;
+  return tuile('encaisser', ICO.paiement, n((v) => !paye(v)), 'À encaisser')
+    + tuile('certifier', ICO.certificat, n((v) => paye(v) && !v.fait.certificat), 'Certificats à produire')
+    + tuile('emballer', ICO.emballage, n((v) => certifie(v) && !v.fait.emballage), 'À emballer')
+    + tuile('expedier', ICO.envoi, n((v) => emballe(v) && !v.fait.envoi), 'À expédier')
+    + tuile('livrer', ICO.livraison, n((v) => v.fait.envoi && !v.fait.livraison), 'À livrer');
+}
+
+function peindre() {
+  const cs = etat.ventes.filter((v) => !complete(v));
+  document.getElementById('files').innerHTML = `
+    <div class="suivi-files-groupe prep">
+      <p class="titre-g">Préparation</p>
+      <div class="suivi-files">
+        ${tuile('sage', ICO.sage, 2, 'À créer dans Sage')}
+        ${tuile('stock', ICO.stock, 1, 'À mettre en stock')}
+        ${tuile('site', ICO.site, 3, 'À publier au site')}
+        ${tuile('encaisser', ICO.paiement, 0, 'Ventes à enregistrer')}
+      </div>
+    </div>
+    <div class="suivi-files-groupe post">
+      <p class="titre-g">Expédition</p>
+      <div class="suivi-files">${tuilesExpedition(cs)}</div>
+    </div>
+    <div class="suivi-files-groupe galerie">
+      <p class="titre-g">Côté galerie</p>
+      <div class="suivi-files">
+        ${tuile('sage', ICO.sageInactif, cs.filter((v) => !v.fait.sage_inactif).length, 'À désactiver dans Sage')}
+        ${tuile('site', ICO.google, cs.filter((v) => !v.fait.google_retire).length, 'Site à mettre à jour')}
+        ${tuile('artistes', ICO.artiste, cs.filter((v) => !v.fait.artiste_paye).length, 'Artistes à payer')}
+      </div>
+    </div>`;
+
+  document.getElementById('bt-actif').textContent = `Actif (${etat.ventes.length})`;
+  document.getElementById('recherche').placeholder = etat.mode === 'actuel'
+    ? 'Rechercher (œuvre, artiste, client, n° facture)…'
+    : 'Rechercher (œuvre, n° d\'inventaire, artiste, client, n° facture)…';
+  document.getElementById('note').textContent = etat.mode === 'actuel'
+    ? "Aujourd'hui : quatre étapes pour le client, pas de numéro d'œuvre, et « À expédier » compte une œuvre emballée même si elle n'est pas payée."
+    : '';
+  document.getElementById('vue').className = `vue-suivi mode-${etat.mode}`;
+  document.getElementById('chips-numero').style.visibility = etat.mode === 'actuel' ? 'hidden' : '';
+
+  const f = sansAccents(etat.filtre.trim());
+  const vues = etat.ventes.filter((v) => !f || sansAccents([v.titre, v.artiste, v.client, v.facture, v.inv].join(' ')).includes(f));
+  corps.innerHTML = `<div class="suivi-groupe"><div class="suivi-groupe-titre"><span class="ico-g ic-cours">${ICO.emballage}</span><span>Commandes en cours</span><span class="nb">${vues.length}</span></div>
+    <div class="suivi-liste">${vues.length ? vues.map(ligneVente).join('') : '<div class="suivi-vide">Aucun résultat actif pour cette recherche.</div>'}</div></div>`;
+}
+
+corps.addEventListener('click', (e) => {
+  const rond = e.target.closest('.suivi-rond');
+  if (!rond) return;
+  const v = etat.ventes.find((x) => x.id === rond.dataset.id);
+  v.fait[rond.dataset.cle] = !v.fait[rond.dataset.cle];
+  peindre();
+});
+document.getElementById('recherche').addEventListener('input', (e) => { etat.filtre = e.target.value; peindre(); });
+
+const activer = (attr, b) => document.querySelectorAll(`[${attr}]`).forEach((x) => x.classList.toggle('on', x === b));
+document.getElementById('commandes').addEventListener('click', (e) => {
+  const mode = e.target.closest('[data-mode]');
+  if (mode) { etat.mode = mode.dataset.mode; activer('data-mode', mode); peindre(); return; }
+  const numero = e.target.closest('[data-numero]');
+  if (numero) { etat.numero = numero.dataset.numero; activer('data-numero', numero); peindre(); return; }
+  const largeur = e.target.closest('[data-largeur]');
+  if (largeur) { document.getElementById('cadre').style.setProperty('--w', `${largeur.dataset.largeur}px`); activer('data-largeur', largeur); }
+});
+document.getElementById('remettre').addEventListener('click', () => {
+  etat.ventes = depart();
+  etat.filtre = '';
+  document.getElementById('recherche').value = '';
+  peindre();
+});
+
+peindre();
+</script>
+</body>
+</html>

@@ -59,19 +59,43 @@ function coteApplicable(cotesBrut, { medium, taille } = {}) {
   return null;
 }
 
-// Sculptures et reproductions : la galerie ne les encadre pas, leur prix ne
-// porte pas le supplément (choix de Dave, 2026-09-28).
-// ⚠ Miroir de estEncadrable() dans src/app/calcul-prix.js (cote « fixe »).
-function estEncadrable(typeOeuvre) {
-  const t = String(typeOeuvre || '').toLowerCase();
-  return !t.includes('sculpt') && !/reprod|gicl/.test(t);
+// ⚠ COPIE MIROIR de raisonSansCadre() / estEncadrable() dans
+// src/app/calcul-prix.js : même texte, à modifier dans les DEUX fichiers.
+// Les œuvres que la galerie n'encadre pas : leur prix ne porte pas le
+// supplément, et la facture de l'artiste n'en retire donc aucun.
+//   - sculptures et reproductions (choix de Dave, 2026-09-28) ;
+//   - œuvres sur papier, fusains et aquarelles (Joanne, 2026-11-28) : « il ne
+//     faut pas enlever le 2 $ pour le cadre, il n'est pas ajouté au départ ».
+// Ses mots — « Œuvre sur papier », « Fusain », « Aquarelle » — sont les types
+// DU SITE. Dans Galeria le type ne vaut que Peinture, Sculpture ou
+// Reproduction (TYPES_SITE, src/web/woocommerce.js, range le papier sous
+// « Peinture ») : c'est le SUPPORT et le MÉDIUM de la fiche qui le disent.
+// « sur papier » dans le médium couvre « Acrylique sur papier » resté d'un
+// seul tenant ; « papier » seul n'y suffit pas (un collage de papier sur toile
+// est encadré).
+// Rend la raison, pour l'afficher ; '' quand l'œuvre est encadrée.
+// Accepte un type seul (chaîne), comme avant, ou l'œuvre entière.
+function raisonSansCadre(oeuvre) {
+  const o = typeof oeuvre === 'string' ? { type: oeuvre } : (oeuvre || {});
+  const plat = (s) => String(s || '').normalize('NFD').replace(/\p{Mn}/gu, '').toLowerCase();
+  const type = plat(o.type);
+  if (type.includes('sculpt')) return 'sculpture';
+  if (/reprod|gicl/.test(type)) return 'reproduction';
+  const medium = plat(o.medium);
+  if (plat(o.support).includes('papier') || medium.includes('sur papier')) return 'œuvre sur papier';
+  if (/\bfusain/.test(medium)) return 'fusain';
+  if (/\baquarelle/.test(medium)) return 'aquarelle';
+  return '';
+}
+function estEncadrable(oeuvre) {
+  return !raisonSansCadre(oeuvre);
 }
 
 // 0 dès qu'on ne peut rien affirmer : type non encadrable, dimensions
 // absentes, artiste sans cote. Mieux vaut la facture d'avant qu'une déduction
 // inventée.
 function supplementEncadrement(oeuvre, artiste) {
-  if (!oeuvre || !artiste || !estEncadrable(oeuvre.type)) return 0;
+  if (!oeuvre || !artiste || !estEncadrable(oeuvre)) return 0;
   const h = Number(oeuvre.hauteur) || 0;
   const l = Number(oeuvre.largeur) || 0;
   if (h <= 0 || l <= 0) return 0;
@@ -93,6 +117,7 @@ function prixRegulierPreferentiel(prixRegulierPaye, oeuvre, artiste) {
 module.exports = {
   SUPPLEMENT_CADRE_PAR_UNITE,
   coteApplicable,
+  raisonSansCadre,
   estEncadrable,
   supplementEncadrement,
   prixRegulierPreferentiel,

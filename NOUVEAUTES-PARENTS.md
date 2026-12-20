@@ -11,6 +11,46 @@
 
 ---
 
+## Le certificat, une étape du Suivi
+
+- Entre **Paiement** et **Emballage**, le Suivi a une nouvelle étape : **Certificat**.
+- Elle se coche **toute seule** quand vous produisez le certificat de la vente, seul ou avec la
+  pochette. Pour un certificat fait à la main, cochez-la vous-même.
+- Si le certificat est supprimé, l'étape redevient à faire : c'est voulu, pour qu'une toile ne
+  parte pas sans son certificat.
+- Les ventes déjà emballées, envoyées ou terminées sont marquées faites : aucune ne revient dans
+  les commandes en cours.
+- La fiche de la vente, l'accueil et le rapport montrent la même étape.
+
+## « À expédier » : seulement quand tout est prêt
+
+- En haut du Suivi, une œuvre ne compte dans **À expédier** que si elle est **payée, certifiée
+  et emballée**. Avant, une toile emballée mais pas encore payée y comptait.
+- Une nouvelle tuile, **Certificats à produire**, compte les ventes payées qui attendent leur
+  certificat. **À emballer** attend lui aussi le certificat.
+
+## Le numéro de l'œuvre dans le Suivi
+
+- Chaque commande affiche le **numéro de l'œuvre**, devant le nom de l'artiste.
+- La recherche du Suivi le trouvait déjà ; le champ le dit maintenant.
+- Sur une petite fenêtre, les ronds des étapes passent sous le titre : le nom du client et le
+  numéro restent lisibles.
+
+## Œuvres sur papier : plus de cadre retiré
+
+- Pour une **œuvre sur papier**, un **fusain** ou une **aquarelle**, la facture de l'artiste ne
+  retire plus les 2 $ de cadre, puisqu'ils n'ont jamais été ajoutés au prix.
+- Le calculateur de prix ne les ajoute plus non plus pour ces œuvres.
+- Galeria les reconnaît au **support « Papier »** ou au **médium** (Fusain, Aquarelle) inscrit
+  sur la fiche. **À vérifier de votre côté** : une œuvre sur papier dont le support n'est pas
+  rempli ne sera pas reconnue.
+
+## Réservée et « Disponible en galerie seulement »
+
+- Une œuvre **réservée** que le site montre **Disponible en galerie seulement** ne ressort plus
+  dans **Site web → Comparer** : elle est en ordre.
+- Une réservée qu'on peut encore acheter en ligne continue d'y ressortir.
+
 ## Réservée en rouge, vendue d'un coup d'œil
 
 - La pastille **Réservée** est maintenant **rouge** : une œuvre mise de côté saute aux yeux.

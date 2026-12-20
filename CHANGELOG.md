@@ -10,6 +10,56 @@ identifiants.
 
 ## [Non publié]
 
+### Ajouté
+
+- **Étape « Certificat » dans le suivi d'une vente** (signalement de Joanne du 2026-12-05), entre
+  Paiement et Emballage : page Suivi, fiche de vente (« Pour le client x/5 »), commandes de
+  l'accueil, rapport (colonne « Cert. », écran et impression), tutoriel et aide.
+  - Nouvelle colonne `ventes.certificat_date`, hors de `COLONNES_VENTE` comme les tâches de la
+    galerie : elle ne passe que par `majCycleVente`.
+  - **Cochée seule** quand un certificat est produit pour la vente (`creerCertificat`, donc aussi
+    par la pochette) ; une date mise à la main n'est jamais écrasée. Une vente enregistrée alors
+    que l'œuvre a déjà son certificat part avec l'étape faite. Supprimer le dernier certificat
+    remet l'étape à faire.
+  - **Reprise** à la mise à jour, une seule fois (marque `reprise_certificat_date` dans `meta`,
+    et non `PRAGMA user_version`, que `migrer-photos.js` partage) : l'étape est datée pour les
+    ventes qui ont un certificat et pour celles déjà emballées, envoyées ou livrées. Aucune
+    vente classée ne revient en cours.
+  - `clientServi` (`commun.js`) et `VENTE_EN_COURS_SQL` (`requetes.js`) exigent le certificat.
+- **Tuile « Certificats à produire »** dans le bloc Expédition du Suivi.
+- **Numéro d'inventaire sur les commandes du Suivi** (signalement du 2026-12-10), devant le nom
+  de l'artiste (variante B de `demos/suivi-certificat.html`). Le champ de recherche le nomme ;
+  la recherche le trouvait déjà.
+
+### Modifié
+
+- **Tuiles « Expédition » dans l'ordre des étapes** : « À emballer » attend le certificat, et
+  « À expédier » une œuvre payée, certifiée et emballée. Avant, « À expédier » ne regardait que
+  l'emballage : une toile emballée mais pas payée y comptait.
+- **Commandes du Suivi** : facture et date sur deux lignes. La mise en page étroite suit la
+  largeur de la page (requête de conteneur `suivi`, seuil 930 px) et non plus celle de la
+  fenêtre ; les ronds y passent sous le titre, les deux rangées côte à côte quand la place le
+  permet.
+- **Comparaison avec le site** (signalement du 2026-11-28, point A) : une œuvre réservée dont
+  le produit porte « Disponible en galerie seulement » (attribut « Disponibilité ») est en
+  ordre. La lecture des produits demande maintenant `attributes`. La consigne d'une réservée
+  encore en vente nomme ce geste.
+- **Pas de cadre pour les œuvres sur papier, les fusains et les aquarelles** (même signalement,
+  point B) : reconnues au support (« papier ») et au médium (« sur papier », fusain, aquarelle).
+  La facture artiste ne retire plus les 2 $, et le calculateur ne les ajoute plus.
+  `raisonSansCadre()` / `estEncadrable()` prennent l'œuvre entière, dans les deux fichiers
+  miroirs (`src/prix-cadre.js`, `src/app/calcul-prix.js`).
+  - ⚠ **Le calculateur n'ajoute plus les 2 $ à une sculpture ni à une reproduction** quand une
+    cote ordinaire s'applique. Seule la cote « prix fixe » regardait si l'œuvre s'encadre ; la
+    facture, elle, ne retirait déjà rien pour ces œuvres.
+
+### Corrigé
+
+- **Accueil, « Commandes non complétées »** : les ronds débordaient de la carte et faisaient
+  apparaître une barre de défilement entre 1100 et 1360 px de fenêtre (déjà à quatre étapes).
+  Les étapes se partagent la largeur ; le libellé rapetisse, puis s'abrège (« Paie. », « Cert. »).
+- **Tuile « Artistes à payer »** du Suivi : elle n'avait jamais eu son carré de couleur.
+
 ## [0.32.0] — 2026-11-27
 
 ### Modifié

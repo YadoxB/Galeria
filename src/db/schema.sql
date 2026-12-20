@@ -162,6 +162,12 @@ CREATE TABLE IF NOT EXISTS ventes (
   exporte_sage_date    TEXT,
   paiement_statut      TEXT,        -- 'en_attente' | 'partiel' | 'recu' | NULL
   paiement_date        TEXT,
+  -- Certificat d'authenticité produit (2026-12, demande de Joanne) : étape du
+  -- client, entre le paiement et l'emballage. Posée seule quand Galeria produit
+  -- un certificat pour la vente (creerCertificat), cochable à la main pour un
+  -- certificat fait sur papier. ⚠ Absente de COLONNES_VENTE, comme les tâches
+  -- de la galerie : elle ne passe que par majCycleVente().
+  certificat_date      TEXT,
   emballage_date       TEXT,
   envoi_date           TEXT,
   livraison_date       TEXT,

@@ -1,5 +1,5 @@
 import { naviguer } from '../router.js';
-import { ech, sansAccents, formaterDate, urlPhoto, nettoyerErreur, ETAPES_GALERIE, venteTerminee } from '../commun.js';
+import { ech, sansAccents, formaterDate, urlPhoto, nettoyerErreur, ETAPES_GALERIE, venteTerminee, ICO_CERTIFICAT } from '../commun.js';
 import { confirmer, alerter } from '../dialogue.js';
 
 // ===== Icônes (SVG inline, stroke courant) =====
@@ -9,6 +9,7 @@ const ICO = {
   stock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8H3l1.2-4h15.6L21 8z"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"/><line x1="9.5" y1="12" x2="14.5" y2="12"/></svg>',
   site: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
   paiement: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>',
+  certificat: ICO_CERTIFICAT,
   emballage: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l2-4h12l2 4"/><rect x="4" y="8" width="16" height="12" rx="1"/><line x1="12" y1="4" x2="12" y2="20"/></svg>',
   envoi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>',
   livraison: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>',
@@ -26,6 +27,7 @@ const PREP_STEPS = [
 ];
 const POST_STEPS = [
   { cle: 'paiement', lbl: 'Paiement', icone: ICO.paiement },
+  { cle: 'certificat', lbl: 'Certificat', icone: ICO.certificat },
   { cle: 'emballage', lbl: 'Emballage', icone: ICO.emballage },
   { cle: 'envoi', lbl: 'Envoi', icone: ICO.envoi },
   { cle: 'livraison', lbl: 'Livraison', icone: ICO.livraison },
@@ -70,7 +72,7 @@ export async function rendreSuivi(contenu) {
             <svg class="recherche-icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/>
             </svg>
-            <input type="search" id="suivi-recherche" placeholder="Rechercher (œuvre, artiste, client, n° facture)…" autocomplete="off">
+            <input type="search" id="suivi-recherche" placeholder="Rechercher (œuvre, n° d'inventaire, artiste, client, n° facture)…" autocomplete="off">
           </div>
         </div>
       </div>
@@ -174,6 +176,7 @@ export async function rendreSuivi(contenu) {
     const payload = {
       paiement_statut: v.paiement_statut || null,
       paiement_date: v.paiement_date || null,
+      certificat_date: v.certificat_date || null,
       emballage_date: v.emballage_date || null,
       envoi_date: v.envoi_date || null,
       livraison_date: v.livraison_date || null,
@@ -280,11 +283,12 @@ export async function rendreSuivi(contenu) {
           ${v.image_path ? `<img src="${urlPhoto(v.image_path)}" loading="lazy" alt="">` : '<span>&#9635;</span>'}
         </div>
         <div class="suivi-col-titre suivi-ouvrir" data-open="vente" data-open-id="${v.id}">
-          <p class="o">${ech(v.oeuvre_titre)}</p><p class="a">${ech(v.artiste_nom || '')}</p>
+          <p class="o">${ech(v.oeuvre_titre)}</p><p class="a">${v.numero_inventaire ? `<span class="inv">${ech(v.numero_inventaire)}</span>&nbsp;&middot;&nbsp;` : ''}${ech(v.artiste_nom || '')}</p>
         </div>
         <div class="suivi-col-client">
           <p class="c">${ech(v.client_nom || '—')}</p>
-          <p class="f">${v.numero_facture ? ech(v.numero_facture) + ' · ' : ''}${formaterDate(v.date_vente)}</p>
+          ${v.numero_facture ? `<p class="f">${ech(v.numero_facture)}</p>` : ''}
+          <p class="f">${formaterDate(v.date_vente)}</p>
         </div>
         <div class="suivi-stepper suivi-stepper-double">
           <div class="suivi-stepper-rangee"><span class="suivi-stepper-lib">Client</span>${stepperHTML(POST_STEPS, (cle) => etatVente(v, cle), 'vente', v.id)}</div>
@@ -311,6 +315,12 @@ export async function rendreSuivi(contenu) {
     // d'être classée n'y compte pas : il ne reste rien à y faire.
     const tuile = (cls, ico, val, lbl) => `<div class="suivi-file-tuile"><div class="suivi-ico ${cls}">${ico}</div><div><div class="val">${val}</div><div class="lbl">${lbl}</div></div></div>`;
     const cs = data.ventes.filter((v) => !venteComplete(v));
+    // Expédition : chaque tuile attend que les étapes d'avant soient faites
+    // (Joanne, 2026-12-05). Avant, « À expédier » ne regardait que l'emballage :
+    // une toile emballée mais pas payée y comptait.
+    const paye = (v) => v.paiement_statut === 'recu';
+    const certifie = (v) => paye(v) && !!v.certificat_date;
+    const emballe = (v) => certifie(v) && !!v.emballage_date;
     elFiles.innerHTML = `
       <div class="suivi-files-groupe prep">
         <p class="titre-g">Préparation</p>
@@ -324,9 +334,10 @@ export async function rendreSuivi(contenu) {
       <div class="suivi-files-groupe post">
         <p class="titre-g">Expédition</p>
         <div class="suivi-files">
-          ${tuile('encaisser', ICO.paiement, cs.filter((v) => v.paiement_statut !== 'recu').length, 'À encaisser')}
-          ${tuile('emballer', ICO.emballage, cs.filter((v) => v.paiement_statut === 'recu' && !v.emballage_date).length, 'À emballer')}
-          ${tuile('expedier', ICO.envoi, cs.filter((v) => v.emballage_date && !v.envoi_date).length, 'À expédier')}
+          ${tuile('encaisser', ICO.paiement, cs.filter((v) => !paye(v)).length, 'À encaisser')}
+          ${tuile('certifier', ICO.certificat, cs.filter((v) => paye(v) && !v.certificat_date).length, 'Certificats à produire')}
+          ${tuile('emballer', ICO.emballage, cs.filter((v) => certifie(v) && !v.emballage_date).length, 'À emballer')}
+          ${tuile('expedier', ICO.envoi, cs.filter((v) => emballe(v) && !v.envoi_date).length, 'À expédier')}
           ${tuile('livrer', ICO.livraison, cs.filter((v) => v.envoi_date && !v.livraison_date).length, 'À livrer')}
         </div>
       </div>

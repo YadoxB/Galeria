@@ -41,7 +41,7 @@ const ARTICLES = [
      <ul><li><b>4 statistiques</b> : œuvres au total, artistes, clients actifs, ventes du mois (avec variation).</li>
      <li><b>Œuvres récemment ajoutées</b> et <b>Ventes récentes</b> (cliquables).</li>
      <li><b>Œuvres réservées</b> à relancer.</li>
-     <li><b>Commandes non complétées</b> (avancement Paiement → Emballage → Envoi → Livraison).</li>
+     <li><b>Commandes non complétées</b> (avancement Paiement → Certificat → Emballage → Envoi → Livraison).</li>
      <li><b>Œuvres en préparation</b> (Sage 50 → Stock → Site web).</li></ul>
      <p>Clique n'importe quelle vignette pour ouvrir la fiche correspondante.</p>`),
   A('demarrage', 'Galeria fonctionne hors ligne', 'internet local connexion réseau confidentialité données nuage cloud',
@@ -155,11 +155,12 @@ const ARTICLES = [
      <p>Galeria prend la cote <b>la plus précise</b> qui correspond, dans cet ordre : (1) médium exact + taille exacte ; (2) « Tous » + taille exacte ; (3) médium exact + « Toutes » ; (4) « Tous » + « Toutes ».</p>
      <h4>2. Les deux prix</h4>
      <ul><li><b>Préférentiel</b> (sans cadre) = cote × base ;</li><li><b>Courant</b> (encadré) = (cote <b>+ 2 $</b> par unité) × base.</li></ul>
+     <p><b>Pas de cadre</b> pour une sculpture, une reproduction, une <b>œuvre sur papier</b>, un <b>fusain</b> ou une <b>aquarelle</b> : le prix courant est alors le prix préférentiel. Galeria le reconnaît au <b>support</b> (« Papier ») et au <b>médium</b> de la fiche.</p>
      <p>Exemple : cote 25 $/po linéaire, œuvre 24 × 36 (base 60) → préférentiel 1 500 $, courant 1 620 $.</p>
      <div class="astuce">Les deux prix apparaissent sur la fiche ; le prix retenu se remplit tant que tu ne l'écris pas à la main.</div>
      <h4>3. Quand l'artiste donne son prix : la cote « Prix fixe »</h4>
      <p>Rien ne se calcule au pouce. Sur la fiche de l'œuvre, tape le <b>prix de l'artiste</b> : Galeria ajoute le cadre, <b>2 $ × (H + L)</b>, et remplit le prix courant. Exemple : prix de l'artiste 1 838 $, œuvre 24 × 36 → cadre 120 $, courant 1 958 $.</p>
-     <p>Le prix de l'artiste n'est pas gardé à part : c'est toujours le prix courant moins le cadre. Si tu changes le prix courant à la main, le prix de l'artiste suit, et c'est ce montant que la facture artiste paiera. Pas de cadre pour une sculpture ou une reproduction.</p>
+     <p>Le prix de l'artiste n'est pas gardé à part : c'est toujours le prix courant moins le cadre. Si tu changes le prix courant à la main, le prix de l'artiste suit, et c'est ce montant que la facture artiste paiera. Pas de cadre pour une sculpture, une reproduction, une œuvre sur papier, un fusain ou une aquarelle.</p>
      <div class="voir-aussi"><b>Voir aussi :</b> <a data-go="Pourquoi le prix ne se calcule pas automatiquement ?">Pourquoi le prix ne se calcule pas</a> · <a data-go="Configurer les cotes d'un artiste">Configurer les cotes</a></div>`),
   A('prix', 'Masquer le prix préférentiel sur les fiches d\'œuvre', 'masquer cacher prix préférentiel fiche œuvre client réglages affichage discrétion',
     `<p><b>Réglages → Application → Affichage</b> : la case « <b>Masquer le prix préférentiel sur les fiches d'œuvre</b> ». Utile quand l'écran est vu par le client qui est devant vous.</p>
@@ -222,11 +223,14 @@ const ARTICLES = [
     `<p>Choisis le mode (comptant, chèque, carte, Interac, virement…). Pour le <b>suivi</b> des paiements échelonnés, utilise plutôt le statut de paiement (À faire / Partiel / Reçu) du cycle de vie.</p>`),
   A('ventes', 'Modifier ou annuler une vente', 'modifier supprimer annuler vente erreur corriger pochette dossier',
     `<p><b>Modifier</b> pour corriger une vente. <b>Supprimer</b> (bouton <b>⋯</b> de la fiche) pour l'annuler : l'œuvre redevient disponible, les certificats sont conservés (détachés), et Galeria propose d'<b>effacer le dossier de pochette</b> associé.</p>`),
-  A('ventes', 'Suivre une commande après la vente', 'suivi paiement emballage envoi livraison cycle commande complétée terminée sage inactif google artiste payé galerie',
+  A('ventes', 'Suivre une commande après la vente', 'suivi paiement certificat emballage envoi livraison cycle commande complétée terminée sage inactif google artiste payé galerie expédier numéro inventaire',
     `<p>Sur la fiche de vente (et dans la section <b>Suivi</b>), l'avancement se suit en <b>deux groupes</b>, éditables d'un clic.</p>`
-    + `<p><b>Pour le client</b> : <b>Paiement</b> (À faire / Partiel / Reçu), <b>Emballage</b>, <b>Envoi</b>, <b>Livraison</b>.</p>`
+    + `<p><b>Pour le client</b> : <b>Paiement</b> (À faire / Partiel / Reçu), <b>Certificat</b>, <b>Emballage</b>, <b>Envoi</b>, <b>Livraison</b>.</p>`
+    + `<p>L'étape <b>Certificat</b> se coche <b>toute seule</b> quand le certificat de la vente est produit dans Galeria (seul ou avec la pochette). Pour un certificat fait sur papier, cochez-la à la main. Si le certificat est supprimé, l'étape redevient à faire.</p>`
     + `<p><b>Côté galerie</b> : rendre l'œuvre <b>inactive dans Sage</b>, <b>mettre sa fiche à jour sur le site</b> (étape « M.A.J. site » : vendue, synchronisation Google retirée), et <b>payer l'artiste</b>.</p>`
-    + `<p>Une vente n'est <b>terminée</b> que lorsque les deux groupes sont complets : elle reste dans le Suivi tant que l'artiste n'est pas payé. La tuile <b>Artistes à payer</b> les compte.</p>`),
+    + `<p>Une vente n'est <b>terminée</b> que lorsque les deux groupes sont complets : elle reste dans le Suivi tant que l'artiste n'est pas payé. La tuile <b>Artistes à payer</b> les compte.</p>`
+    + `<p>En haut du Suivi, le bloc <b>Expédition</b> suit l'ordre des étapes : <b>À encaisser</b>, puis <b>Certificats à produire</b>, <b>À emballer</b>, <b>À expédier</b>. Une œuvre n'est « à expédier » que <b>payée, certifiée et emballée</b>.</p>`
+    + `<p>Chaque commande affiche le <b>numéro de l'œuvre</b> devant le nom de l'artiste ; la recherche du Suivi le trouve aussi.</p>`),
 
   // ═══════ DOCUMENTS ═══════
   A('documents', 'La section Documents', 'documents section liste index pdf tous types année filtres',
@@ -247,7 +251,7 @@ const ARTICLES = [
     `<p>Fiche de vente → <b>Produire la facture artiste</b> : le relevé du versement à l'artiste après commission et taxes. La <b>cote</b> dépend du type de l'œuvre (sculpture 33 %, sinon 50 %), et les taxes dépendent du régime fiscal de l'artiste.</p>
      <h4>Le prix de départ est le tarif préférentiel</h4>
      <p>Le prix affiché en galerie est le prix <b>courant</b> : la cote de l'artiste <b>+ 2 $ par unité</b> pour l'encadrement. L'encadrement étant le travail de la galerie, la facture part du prix <b>préférentiel</b> : Galeria retire ce supplément (2 $ × la base de la cote) avant la commission, sans l'écrire sur le document. Pour une cote à <b>prix fixe</b>, le supplément retiré est 2 $ × (H + L).</p>
-     <p>Rien n'est retiré pour une <b>sculpture</b> ou une <b>reproduction</b> (jamais encadrées), ni quand l'œuvre n'a pas de dimensions ou l'artiste pas de cote : le prix de vente sert alors tel quel.</p>
+     <p>Rien n'est retiré pour une <b>sculpture</b> ou une <b>reproduction</b> (jamais encadrées), ni pour une <b>œuvre sur papier</b>, un <b>fusain</b> ou une <b>aquarelle</b> (le support de la fiche est « Papier », ou le médium le dit), ni quand l'œuvre n'a pas de dimensions ou l'artiste pas de cote : le prix de vente sert alors tel quel.</p>
      <div class="voir-aussi"><b>Voir aussi :</b> <a data-go="Préférentiel vs courant">Préférentiel vs courant</a></div>`),
   A('documents', 'Envoyer la facture à l\'artiste par courriel', 'courriel email outlook envoyer facture artiste pièce jointe brouillon',
     `<p>Une fois la facture artiste produite, Galeria propose de <b>préparer le courriel</b>. Plus tard : bouton <b>Envoyer par courriel…</b> sur la ligne de la facture.</p>
@@ -314,7 +318,7 @@ const ARTICLES = [
      <li><b>Garder la version de l'app</b> : la différence est mémorisée et ne revient plus, tant que le site ne change pas cette valeur.</li>
      <li>Les <b>filtres</b> et les cases à cocher permettent de <b>reprendre plusieurs valeurs en lot</b> : cochez (ou <b>Tout cocher</b>), puis <b>Reprendre la sélection</b>, en bas de l'écran.</li></ul>
      <div class="astuce">Les <b>brouillons</b> du site sont ignorés : une fiche que le site n'a pas publiée n'est pas une différence à corriger. La ligne du haut dit combien ont été écartés.</div>
-     <p><b>Une œuvre réservée</b> ne doit plus être en vente sur le site. Si elle y est encore « en stock », la comparaison la signale : marquez-la <b>épuisée</b> sur le site le temps de la réservation. Une réservée déjà épuisée sur le site est considérée en ordre.</p>
+     <p><b>Une œuvre réservée</b> ne doit plus être en vente sur le site. Si elle y est encore « en stock », la comparaison la signale : mettez sa disponibilité à <b>Disponible en galerie seulement</b> sur le site (ou marquez-la épuisée) le temps de la réservation. Une réservée « en galerie seulement » ou épuisée sur le site est considérée en ordre.</p>
      <h4>Se tromper n'est pas grave</h4>
      <p>Avant de remplacer quoi que ce soit, Galeria vous montre <b>ce qui remplace quoi</b> et attend votre accord (pour un titre ou une description, c'est la fenêtre où vous pouvez relire et ajuster le texte).</p>
      <p>Une fois la valeur reprise, un bandeau doré apparaît en haut : « <b>… valeur du site reprise. Annuler</b> ». Un clic sur <b>Annuler</b> remet ce que Galeria avait avant, et la différence revient dans la liste. Le bandeau tient jusqu'à votre geste suivant ou jusqu'à la prochaine comparaison.</p>
@@ -436,7 +440,7 @@ const ARTICLES = [
   A('glossaire', 'Cote — les deux sens', 'glossaire cote définition commission tarif',
     `<p><b>1. Cote de tarif</b> (artiste) : le prix par unité (médium × taille) qui sert à calculer le prix d'une œuvre.<br><b>2. Cote de la galerie</b> : la commission en % prélevée sur une vente (apparaît sur la facture artiste).</p>`),
   A('glossaire', 'Préférentiel vs courant', 'glossaire préférentiel courant prix encadré sans cadre',
-    `<p><b>Préférentiel</b> = prix sans encadrement. <b>Courant</b> = prix encadré ; il ajoute 2 $ par unité à la cote.</p>
+    `<p><b>Préférentiel</b> = prix sans encadrement. <b>Courant</b> = prix encadré ; il ajoute 2 $ par unité à la cote. Une œuvre que la galerie n'encadre pas (sculpture, reproduction, papier, fusain, aquarelle) n'a qu'un seul prix.</p>
      <p>La <b>facture artiste</b> se fait toujours au tarif préférentiel : le supplément d'encadrement revient à la galerie.</p>`),
   A('glossaire', 'Format (Petit / Moyen / Grand / Très grand)', 'glossaire format taille petit moyen grand très grand seuils',
     `<p>Catégorie de taille calculée sur √(H × L) : Petit ≤ 16", Moyen ≤ 30", Grand ≤ 42", Très grand > 42". Sert à choisir la cote.</p>`),

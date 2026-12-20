@@ -155,7 +155,25 @@ function stripHtml(html) {
 }
 
 // Champs demandés à l'API REST (v3) pour un produit, et leur mise en forme.
-const CHAMPS_PRODUIT_V3 = 'id,sku,name,description,short_description,price,regular_price,stock_status,status,images,permalink,categories';
+const CHAMPS_PRODUIT_V3 = 'id,sku,name,description,short_description,price,regular_price,stock_status,status,images,permalink,categories,attributes';
+
+// « Disponible en galerie seulement » : valeur de l'attribut de produit
+// « Disponibilité » du site (37 produits le 2026-12-17). L'œuvre reste en
+// stock mais ne s'achète plus en ligne : c'est ainsi que la galerie retire une
+// toile RÉSERVÉE de la vente sans la dire vendue (Joanne, 2026-11-28).
+// On cherche la valeur, pas le nom de l'attribut, pour survivre à un
+// renommage. Les deux formes d'API sont lues : v3 donne `options` (des
+// libellés), l'API publique donne `terms[].name`.
+function estEnGalerieSeulement(p) {
+  const attributs = Array.isArray(p && p.attributes) ? p.attributes : [];
+  return attributs.some((a) => {
+    const valeurs = [
+      ...(Array.isArray(a && a.options) ? a.options : []),
+      ...(Array.isArray(a && a.terms) ? a.terms.map((t) => t && t.name) : []),
+    ];
+    return valeurs.some((v) => plat(decoderEntites(v)).includes('galerie seulement'));
+  });
+}
 function normaliserProduitV3(p) {
   const prixBrut = (p.regular_price || p.price || '').toString().trim();
   const prix = prixBrut === '' ? null : Number(prixBrut);
@@ -166,6 +184,7 @@ function normaliserProduitV3(p) {
     description: stripHtml(p.description || p.short_description || ''),
     prix: Number.isFinite(prix) ? prix : null,
     stock_status: p.stock_status || '',
+    galerie_seulement: estEnGalerieSeulement(p),
     status: p.status || '',
     image: (Array.isArray(p.images) && p.images[0] && p.images[0].src) ? p.images[0].src : '',
     // Adresse publique du produit : le code QR des cartels y mène.
@@ -532,4 +551,4 @@ async function produitPublicParSku({ url, sku }) {
   return (Array.isArray(lot) && lot[0]) || null;
 }
 
-module.exports = { caracteristiquesProduit, produitPublicParSku, TYPES_SITE, listerProduitsPublics, testerConnexion, normaliserUrl, stripHtml, listerProduits, listerCategoriesProduits, produitParSku, listerArtistesSite, telechargerImage };
+module.exports = { estEnGalerieSeulement, caracteristiquesProduit, produitPublicParSku, TYPES_SITE, listerProduitsPublics, testerConnexion, normaliserUrl, stripHtml, listerProduits, listerCategoriesProduits, produitParSku, listerArtistesSite, telechargerImage };

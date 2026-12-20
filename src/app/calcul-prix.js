@@ -15,7 +15,8 @@
 // Formule :
 //   base              = (unite === 'carre' ? H × L : H + L)
 //   prix_preferentiel = prix_pref × base
-//   prix_courant      = (prix_pref + 2) × base
+//   prix_courant      = (prix_pref + 2) × base — ou prix_pref × base pour une
+//                       œuvre que la galerie n'encadre pas (raisonSansCadre).
 //                       Le supplément de 2 $ s'ajoute à la cote (par unité),
 //                       pas au prix final. Sur une cote en $/po linéaire avec
 //                       H+L = 70, ça revient au même qu'un supplément de
@@ -54,12 +55,38 @@ export function parserCotes(brut) {
     .filter((c) => c.unite === 'fixe' || c.prix_pref > 0);
 }
 
-// Sculptures et reproductions : jamais encadrées, donc pas de cadre à ajouter.
-// ⚠ Miroir de estEncadrable() dans src/prix-cadre.js, qui fait la facture
-// artiste : les deux doivent rester identiques.
-export function estEncadrable(typeOeuvre) {
-  const t = String(typeOeuvre || '').toLowerCase();
-  return !t.includes('sculpt') && !/reprod|gicl/.test(t);
+// ⚠ COPIE MIROIR de raisonSansCadre() / estEncadrable() dans src/prix-cadre.js,
+// qui fait la facture artiste : même texte, à modifier dans les DEUX fichiers.
+// Un cadre ajouté ici que la facture ne retire pas, et l'artiste est payé sur
+// le cadre.
+// Les œuvres que la galerie n'encadre pas : leur prix ne porte pas le
+// supplément, et la facture de l'artiste n'en retire donc aucun.
+//   - sculptures et reproductions (choix de Dave, 2026-09-28) ;
+//   - œuvres sur papier, fusains et aquarelles (Joanne, 2026-11-28) : « il ne
+//     faut pas enlever le 2 $ pour le cadre, il n'est pas ajouté au départ ».
+// Ses mots — « Œuvre sur papier », « Fusain », « Aquarelle » — sont les types
+// DU SITE. Dans Galeria le type ne vaut que Peinture, Sculpture ou
+// Reproduction (TYPES_SITE, src/web/woocommerce.js, range le papier sous
+// « Peinture ») : c'est le SUPPORT et le MÉDIUM de la fiche qui le disent.
+// « sur papier » dans le médium couvre « Acrylique sur papier » resté d'un
+// seul tenant ; « papier » seul n'y suffit pas (un collage de papier sur toile
+// est encadré).
+// Rend la raison, pour l'afficher ; '' quand l'œuvre est encadrée.
+// Accepte un type seul (chaîne), comme avant, ou l'œuvre entière.
+export function raisonSansCadre(oeuvre) {
+  const o = typeof oeuvre === 'string' ? { type: oeuvre } : (oeuvre || {});
+  const plat = (s) => String(s || '').normalize('NFD').replace(/\p{Mn}/gu, '').toLowerCase();
+  const type = plat(o.type);
+  if (type.includes('sculpt')) return 'sculpture';
+  if (/reprod|gicl/.test(type)) return 'reproduction';
+  const medium = plat(o.medium);
+  if (plat(o.support).includes('papier') || medium.includes('sur papier')) return 'œuvre sur papier';
+  if (/\bfusain/.test(medium)) return 'fusain';
+  if (/\baquarelle/.test(medium)) return 'aquarelle';
+  return '';
+}
+export function estEncadrable(oeuvre) {
+  return !raisonSansCadre(oeuvre);
 }
 
 // Comparaison normalisée (insensible à la casse, aux accents et aux espaces
@@ -109,9 +136,14 @@ export function calculerPrixSuggere({ artiste, oeuvre } = {}) {
   if (!cote) return null;
   if (cote.unite === 'fixe') return prixFixe(cote, oeuvre, h, l);
 
+  // Sans cadre, le prix courant EST le prix préférentiel. Avant le 2026-12,
+  // seule la cote « fixe » regardait si l'œuvre s'encadre : une cote ordinaire
+  // ajoutait 2 $ à tout, alors que la facture artiste n'en retirait rien pour
+  // une sculpture ou une reproduction.
+  const sans_cadre = raisonSansCadre(oeuvre);
   const base = cote.unite === 'carre' ? h * l : h + l;
   const prix_preferentiel = cote.prix_pref * base;
-  const cote_courante = cote.prix_pref + 2;
+  const cote_courante = cote.prix_pref + (sans_cadre ? 0 : SUPPLEMENT_CADRE);
   const prix_courant = cote_courante * base;
 
   const uniteLib = cote.unite === 'carre' ? 'po²' : 'po lin';
@@ -120,11 +152,14 @@ export function calculerPrixSuggere({ artiste, oeuvre } = {}) {
   return {
     cote,
     cote_courante,
+    sans_cadre,
     prix_preferentiel: arrondiPrix(prix_preferentiel),
     prix_courant: arrondiPrix(prix_courant),
     base,
     formule_preferentiel: `${cote.prix_pref} $/${uniteLib} × ${baseLib} = ${formaterMontant(prix_preferentiel)}`,
-    formule_courant: `${cote_courante} $/${uniteLib} (cote courante = préf + 2 $) × ${baseLib} = ${formaterMontant(prix_courant)}`,
+    formule_courant: sans_cadre
+      ? `Pas de cadre (${sans_cadre}) : le prix courant est le prix préférentiel.`
+      : `${cote_courante} $/${uniteLib} (cote courante = préf + 2 $) × ${baseLib} = ${formaterMontant(prix_courant)}`,
   };
 }
 
@@ -132,18 +167,20 @@ export function calculerPrixSuggere({ artiste, oeuvre } = {}) {
 // dans le prix régulier de l'œuvre, comme le fait la facture artiste
 // (prixRegulierPreferentiel) : un cadre qui atteindrait le prix ne se retire pas.
 function prixFixe(cote, oeuvre, h, l) {
-  const cadre = estEncadrable(oeuvre.type) ? Math.round(SUPPLEMENT_CADRE * (h + l)) : 0;
+  const sans_cadre = raisonSansCadre(oeuvre);
+  const cadre = sans_cadre ? 0 : Math.round(SUPPLEMENT_CADRE * (h + l));
   const prix = Number(oeuvre.prix) || 0;
   return {
     cote,
     fixe: true,
+    sans_cadre,
     base: h + l,
     cadre,
     prix_courant: prix > 0 ? arrondiPrix(prix) : null,
     prix_preferentiel: prix > 0 ? arrondiPrix(cadre > 0 && cadre < prix ? prix - cadre : prix) : null,
     formule_cadre: cadre > 0
       ? `cadre ${SUPPLEMENT_CADRE} $ × (${h} + ${l}) po lin = ${formaterMontant(cadre)}`
-      : 'pas de cadre pour une sculpture ou une reproduction',
+      : `pas de cadre (${sans_cadre})`,
   };
 }
 

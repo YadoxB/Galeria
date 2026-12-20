@@ -3819,7 +3819,7 @@ details.bloc.pliable > .bloc-corps {
 }
 .commande-haut .dashboard-ligne-corps { flex: 1; min-width: 0; }
 
-/* Stepper étiqueté (Paiement · Emballage · Envoi · Livraison) */
+/* Stepper étiqueté (Paiement · Certificat · Emballage · Envoi · Livraison) */
 .commande-stepper {
   display: flex;
   align-items: flex-start;
@@ -3861,6 +3861,30 @@ details.bloc.pliable > .bloc-corps {
   border-radius: 2px;
 }
 .commande-conn.fait { background: var(--succes); }
+
+/* Commandes de l'accueil : CINQ étapes (le certificat, 2026-12) dans une carte
+   qui ne fait que 188 à 300 px de large entre 1100 et 1540 px de fenêtre. À
+   60 px l'étape, les ronds débordaient et une barre de défilement apparaissait
+   — c'était déjà vrai à quatre étapes sous 1360 px. Les étapes se partagent
+   donc la largeur, et le libellé suit : entier, puis plus petit, puis abrégé.
+   La requête porte sur la largeur du stepper lui-même, pas de la fenêtre.
+   Limité à ce stepper : celui des œuvres en préparation (trois étapes) a la
+   place qu'il lui faut. Mesuré au banc de 1024 à 1920 px. */
+.commande-stepper-cycle { container: commande / inline-size; }
+.commande-stepper-cycle .commande-step { flex: 0 1 60px; width: auto; min-width: 0; }
+.commande-stepper-cycle .commande-step .lbl { white-space: nowrap; }
+.commande-stepper-cycle .commande-conn { min-width: 6px; }
+.commande-stepper-cycle .lbl-court { display: none; }
+@container commande (max-width: 285px) {
+  .commande-stepper-cycle .commande-step .lbl { font-size: 9.5px; }
+}
+/* ⚠ Même poids que la règle « .lbl-court { display: none } » plus haut, sinon
+   elle l'emporte et les libellés abrégés ne s'affichent jamais. */
+@container commande (max-width: 238px) {
+  .commande-stepper-cycle .commande-step .lbl { font-size: 10.5px; }
+  .commande-stepper-cycle .lbl-long { display: none; }
+  .commande-stepper-cycle .lbl-court { display: inline; }
+}
 
 /* ====== Contrôles inline-éditables (Préparation œuvre / Cycle de vie vente) ====== */
 .inline-prep {
@@ -5721,7 +5745,9 @@ details.bloc.pliable > .bloc-corps {
 }
 
 /* ====== Section Suivi (cycle de vie complet) ====== */
-.vue-suivi { max-width: 1240px; }
+/* `container` : la mise en page étroite suit la largeur de la PAGE, pas celle de
+   la fenêtre (la barre latérale et les marges en retirent 346 px). */
+.vue-suivi { max-width: 1240px; container: suivi / inline-size; }
 
 /* Bandeau de synthèse : files d'attente, groupées Préparation / Expédition */
 .suivi-files-wrap { display: flex; gap: var(--s3); margin-bottom: var(--s5); align-items: stretch; flex-wrap: wrap; }
@@ -5742,6 +5768,9 @@ details.bloc.pliable > .bloc-corps {
 .suivi-ico.emballer { background: #EDE7DA; color: #8A7A53; }
 .suivi-ico.expedier { background: #E3E9F0; color: var(--gallery-navy); }
 .suivi-ico.livrer { background: var(--badge-disponible-fond); color: var(--succes); }
+.suivi-ico.certifier { background: rgba(201, 154, 61, 0.16); color: #8a6d15; }
+/* La tuile « Artistes à payer » n'avait jamais reçu son carré de couleur. */
+.suivi-ico.artistes { background: #F4E3D8; color: var(--terracotta); }
 
 /* Onglets */
 .suivi-onglets { display: flex; gap: 4px; background: var(--cloud); padding: 4px; border-radius: 999px; width: fit-content; margin-bottom: var(--s4); }
@@ -5776,6 +5805,9 @@ details.bloc.pliable > .bloc-corps {
 .suivi-vignette img { width: 100%; height: 100%; object-fit: cover; }
 .suivi-col-titre .o { font-size: 14px; font-weight: 600; color: var(--ink); margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .suivi-col-titre .a { font-size: 12px; color: var(--slate); margin: 2px 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Numéro d'inventaire d'une commande, DEVANT l'artiste : c'est le nom, pas le
+   numéro, que l'ellipse coupe quand la place manque. */
+.suivi-col-titre .a .inv { color: var(--ink); font-weight: 600; letter-spacing: 0.02em; }
 .suivi-col-client .c { font-size: 13px; color: var(--ink); margin: 0; }
 .suivi-col-client .f { font-size: 12px; color: var(--stone); margin: 2px 0 0; }
 
@@ -5801,13 +5833,28 @@ details.bloc.pliable > .bloc-corps {
 .suivi-etat-ok { font-size: 12px; color: var(--succes); font-weight: 600; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .suivi-etat-ok svg { width: 14px; height: 14px; }
 
-/* Fenêtre étroite : la fin de ligne passe sous les étapes. Sur une seule rangée,
-   elle écrase le texte et pousse le bouton de classement hors de la carte. */
-@media (max-width: 1200px) {
-  .suivi-ligne { row-gap: 8px; }
+/* Page étroite (fenêtre d'environ 1280 px et moins).
+   - Œuvres à préparer : la fin de ligne passe sous les étapes. Sur une seule
+     rangée, elle écrase le texte et pousse le bouton hors de la carte.
+   - Commandes : avec CINQ étapes pour le client (le certificat, 2026-12), les
+     ronds font 420 px et ne tiennent plus à côté du texte — à 1024 px de
+     fenêtre il restait 66 px au titre. Ils passent sur leur propre rangée, sous
+     le titre ; la prochaine étape reste en haut à droite. La dernière colonne a
+     une largeur plancher (168 px : « ✓ Terminée » et son bouton « Classer ») :
+     en `auto` seul, elle suivait la longueur de chaque pastille et les clients
+     ne s'alignaient plus d'une ligne à l'autre.
+   - Les deux rangées de ronds (Client, Galerie) se mettent côte à côte dès que
+     la page le permet (fenêtre d'environ 1280 px) : la ligne fait 157 px au
+     lieu de 209, quatre commandes à l'écran au lieu de trois.
+   Mesuré dans demos/suivi-certificat.html, puis dans l'app au banc. */
+@container suivi (max-width: 930px) {
+  .suivi-ligne { row-gap: 10px; }
   .suivi-ligne.prep { grid-template-columns: 52px minmax(0, 1.6fr) minmax(0, 1.4fr) auto; }
-  .suivi-ligne.post { grid-template-columns: 52px minmax(0, 1.4fr) minmax(0, 1fr) auto; }
-  .suivi-ligne.prep .suivi-col-fin, .suivi-ligne.post .suivi-col-fin { grid-column: 4; min-width: 0; }
+  .suivi-ligne.prep .suivi-col-fin { grid-column: 4; min-width: 0; }
+  .suivi-ligne.post { grid-template-columns: 52px minmax(0, 1.4fr) minmax(0, 1fr) minmax(168px, auto); }
+  .suivi-ligne.post .suivi-stepper { grid-column: 2 / -1; grid-row: 2; }
+  .suivi-ligne.post .suivi-stepper-double { flex-direction: row; flex-wrap: wrap; gap: 6px 28px; }
+  .suivi-ligne.post .suivi-col-fin { grid-column: 4; grid-row: 1; min-width: 0; }
   .suivi-col-fin-classer { flex-direction: row; align-items: center; justify-content: flex-end; gap: 12px; }
 }
 

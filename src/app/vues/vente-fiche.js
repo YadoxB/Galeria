@@ -288,7 +288,14 @@ export async function rendreVenteFiche(contenu, params) {
     `).join('');
   }
 
+  // Un certificat produit ou supprimé change l'étape « Certificat » du suivi
+  // (daterEtapeCertificat, côté base) : on relit la vente. Si l'étape a
+  // bougé, toute la fiche est redessinée pour que le cycle le montre ; sinon
+  // seule la liste des certificats l'est, comme avant.
   async function rafraichirCertificatsVente() {
+    const etapeAvant = v.certificat_date || null;
+    await rechargerBundle();
+    if ((v.certificat_date || null) !== etapeAvant) { dessiner(); return; }
     certificats = await window.api.certificatsListeVente(v.id);
     const zone = contenu.querySelector('#liste-certificats-vente');
     if (zone) zone.innerHTML = dessinerListeCertificatsVente(certificats);
@@ -587,13 +594,14 @@ export async function rendreVenteFiche(contenu, params) {
     // Deux groupes : ce qui concerne le CLIENT, et les tâches de la GALERIE
     // (2026-09-10), qui s'oubliaient. Libellés et consignes viennent de
     // ETAPES_GALERIE dans commun.js, partagés avec la page Suivi.
-    const nbFaitsClient = [v.paiement_statut === 'recu', v.emballage_date, v.envoi_date, v.livraison_date].filter(Boolean).length;
+    const nbFaitsClient = [v.paiement_statut === 'recu', v.certificat_date, v.emballage_date, v.envoi_date, v.livraison_date].filter(Boolean).length;
     const nbFaitsGalerie = ETAPES_GALERIE.filter((e) => v[`${e.cle}_date`]).length;
     const zoneCycle = `
       <div class="carte zone-cycle-vie">
         <h3>Suivi cycle de vie${venteTerminee(v) ? ' <span class="pastille-bento pastille-bento-positive">✓ Terminée</span>' : ''}</h3>
-        <p class="cycle-groupe">Pour le client <span>${nbFaitsClient}/4</span></p>
+        <p class="cycle-groupe">Pour le client <span>${nbFaitsClient}/5</span></p>
         ${paiementSousSection}
+        ${etapeBloc('certificat', 'Certificat', v.certificat_date, 'À produire', 'Se coche seul quand le certificat de cette vente est produit dans Galeria.')}
         ${etapeBloc('emballage', 'Emballage', v.emballage_date, 'À emballer')}
         ${etapeBloc('envoi', 'Envoi', v.envoi_date, 'À envoyer')}
         ${etapeBloc('livraison', 'Livraison', v.livraison_date, 'À livrer')}
@@ -872,6 +880,7 @@ export async function rendreVenteFiche(contenu, params) {
         v = await window.api.venteMajCycle(v.id, {
           paiement_statut: v.paiement_statut,
           paiement_date: v.paiement_date,
+          certificat_date: v.certificat_date,
           emballage_date: v.emballage_date,
           envoi_date: v.envoi_date,
           livraison_date: v.livraison_date,
@@ -902,7 +911,7 @@ export async function rendreVenteFiche(contenu, params) {
     }
     contenu.querySelectorAll('[data-cycle-toggle]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const cle = btn.dataset.cycleToggle; // emballage | envoi | livraison
+        const cle = btn.dataset.cycleToggle; // certificat | emballage | envoi | livraison | tâches de la galerie
         const on = btn.dataset.cycleOn === '1';
         v[`${cle}_date`] = on ? aujourdHuiISOv() : null;
         sauverCycle();
@@ -1009,7 +1018,7 @@ export async function rendreVenteFiche(contenu, params) {
 
           <section class="bloc">
             <h3>Suivi cycle de vie</h3>
-            <p class="aide-champ" style="margin-top:0;">Les statuts post-vente. Une commande est <strong>complétée</strong> quand le paiement est reçu et que les 3 dates (emballage / envoi / livraison) sont remplies. Les commandes non complétées apparaissent sur le tableau de bord.</p>
+            <p class="aide-champ" style="margin-top:0;">Le paiement et les dates d'emballage, d'envoi et de livraison. Le <strong>certificat</strong> et les tâches de la galerie se cochent sur la fiche de la vente ou dans le Suivi. Les commandes non complétées apparaissent sur le tableau de bord.</p>
             <div class="grille-form">
               ${champSelect({ nom: 'paiement_statut', libelle: 'Statut paiement', valeur: v.paiement_statut, options: [
                 { valeur: '', libelle: 'En attente' },

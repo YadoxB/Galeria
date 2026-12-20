@@ -386,6 +386,49 @@ function majClassementVente(db, id, etaitComplete) {
     db.prepare('UPDATE ventes SET a_classer = 1 WHERE id = ?').run(id);
   }
 }
+// ===== Étape « Certificat » du suivi (2026-12) =====
+//
+// `ventes.certificat_date` est l'étape du client entre le paiement et
+// l'emballage. Elle se coche à la main (certificat fait sur papier) ET suit les
+// certificats produits dans Galeria :
+//   - un certificat est produit  → l'étape de la vente est datée, si elle ne
+//     l'est pas déjà (une date mise à la main n'est jamais écrasée) ;
+//   - une vente est enregistrée alors que l'œuvre a déjà son certificat (toile
+//     marquée vendue au comptoir, certificat fait depuis la fiche de l'œuvre,
+//     vente saisie plus tard) → l'étape part datée, sinon on en ferait un second ;
+//   - le dernier certificat est supprimé → l'étape redevient à faire. Mieux
+//     vaut un rappel de trop qu'une toile expédiée sans son certificat.
+// Chaque passage tient le drapeau de classement à jour, comme majCycleVente.
+const dateCertificatOeuvre = (db, oeuvreId, venteId = null) => {
+  const l = db.prepare(
+    'SELECT MIN(date_delivrance) AS d FROM certificats WHERE oeuvre_id = ? OR (vente_id IS NOT NULL AND vente_id = ?)'
+  ).get(oeuvreId, venteId);
+  return (l && l.d) || null;
+};
+// Les ventes qu'un certificat concerne : celle qu'il nomme, sinon celle(s) de l'œuvre.
+const ventesDuCertificat = (db, { venteId, oeuvreId }) => (venteId
+  ? db.prepare('SELECT id, oeuvre_id FROM ventes WHERE id = ?').all(venteId)
+  : db.prepare('SELECT id, oeuvre_id FROM ventes WHERE oeuvre_id = ?').all(oeuvreId));
+function daterEtapeCertificat(db, { venteId, oeuvreId, date }) {
+  for (const v of ventesDuCertificat(db, { venteId, oeuvreId })) {
+    const etaitComplete = venteComplete(db, v.id);
+    const r = db.prepare(
+      "UPDATE ventes SET certificat_date = ?, modifie_le = datetime('now') WHERE id = ? AND certificat_date IS NULL"
+    ).run(date, v.id);
+    if (r.changes) majClassementVente(db, v.id, etaitComplete);
+  }
+}
+function effacerEtapeCertificatSiPlusAucun(db, { venteId, oeuvreId }) {
+  for (const v of ventesDuCertificat(db, { venteId, oeuvreId })) {
+    if (dateCertificatOeuvre(db, v.oeuvre_id, v.id)) continue;
+    const etaitComplete = venteComplete(db, v.id);
+    const r = db.prepare(
+      "UPDATE ventes SET certificat_date = NULL, modifie_le = datetime('now') WHERE id = ? AND certificat_date IS NOT NULL"
+    ).run(v.id);
+    if (r.changes) majClassementVente(db, v.id, etaitComplete);
+  }
+}
+
 // Classer ne change rien à l'œuvre ni à la vente : `modifie_le` reste intact.
 function classerPreparationOeuvre(id) {
   const oid = entier(id);
@@ -961,6 +1004,11 @@ function creerVente(data) {
     const colNames = cols.join(', ');
     const placeholders = cols.map(() => '?').join(', ');
     const info = db.prepare(`INSERT INTO ventes (${colNames}) VALUES (${placeholders})`).run(...valeurs);
+    // Certificat déjà produit pour cette œuvre : l'étape du suivi part faite.
+    const dejaCertifiee = dateCertificatOeuvre(db, oeuvreId);
+    if (dejaCertifiee) {
+      db.prepare('UPDATE ventes SET certificat_date = ? WHERE id = ?').run(dejaCertifiee, info.lastInsertRowid);
+    }
 
     db.prepare(`UPDATE oeuvres SET statut = 'vendu', reservation_client_id = NULL, reservation_date = NULL, reservation_echeance = NULL, reservation_notes = NULL, modifie_le = datetime('now') WHERE id = ?`).run(oeuvreId);
     majVendueLe(db, oeuvreId, 'vendu');
@@ -985,6 +1033,7 @@ function creerVente(data) {
 // veut dire « efface ».
 const COLONNES_CYCLE = [
   'paiement_statut', 'paiement_date',
+  'certificat_date',
   'emballage_date', 'envoi_date', 'livraison_date',
   'sage_inactif_date', 'google_retire_date', 'artiste_paye_date',
 ];
@@ -1534,6 +1583,7 @@ function creerCertificat(data) {
     db.prepare("UPDATE ventes SET numero_facture_sage = ? WHERE id = ? AND (numero_facture_sage IS NULL OR numero_facture_sage = '')")
       .run(numeroSage, entier(data.vente_id));
   }
+  daterEtapeCertificat(db, { venteId: entier(data.vente_id), oeuvreId: oeuvre.id, date: dateDelivrance });
   return obtenirCertificat(info.lastInsertRowid);
 }
 
@@ -1547,7 +1597,11 @@ function modifierCertificat(id, data) {
 
 function supprimerCertificat(id) {
   const db = openDatabase();
+  const cert = db.prepare('SELECT oeuvre_id, vente_id FROM certificats WHERE id = ?').get(id);
   const info = db.prepare('DELETE FROM certificats WHERE id = ?').run(id);
+  if (cert && info.changes > 0) {
+    effacerEtapeCertificatSiPlusAucun(db, { venteId: cert.vente_id, oeuvreId: cert.oeuvre_id });
+  }
   return { supprime: info.changes > 0 };
 }
 

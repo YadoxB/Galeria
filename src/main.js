@@ -731,11 +731,16 @@ function comparerSiteEtApp(produits, oeuvres, ignores = new Map(), produitsEn = 
     // SUR LE SITE — rien à changer dans l'app, une réservation se libère par
     // sa carte. Jeton à part (`reservee-en-vente`) : « garder » cet écart ne
     // doit pas cacher celui d'une vente plus tard, qui porte le jeton `dispo`.
+    //
+    // « Disponible en galerie seulement » (Joanne, 2026-11-28) : c'est la façon
+    // dont la galerie retire une réservée de la vente en ligne — en stock, mais
+    // plus achetable. En ordre aussi, comme une épuisée. Ne vaut QUE pour une
+    // réservée : pour une vendue, le site doit toujours dire « épuisé ».
     const siteVendu = p.stock_status === 'outofstock';
     const appVendu = o.statut === 'vendu';
     let statutReconcilier = null;
     if (o.statut === 'reserve') {
-      if (!siteVendu) {
+      if (!siteVendu && !p.galerie_seulement) {
         const site_cle = 'reservee-en-vente';
         statutReconcilier = {
           app: 'reserve',

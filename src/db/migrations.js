@@ -95,6 +95,8 @@ const COLONNES_ATTENDUES = {
     // Jalon 3 — suivi cycle de vie post-vente
     ['paiement_statut', 'TEXT'],    // 'en_attente' | 'partiel' | 'recu' | NULL
     ['paiement_date', 'TEXT'],
+    // Étape « Certificat » du suivi (voir schema.sql et la reprise 1g plus bas).
+    ['certificat_date', 'TEXT'],
     ['emballage_date', 'TEXT'],
     ['envoi_date', 'TEXT'],
     ['livraison_date', 'TEXT'],
@@ -298,6 +300,38 @@ function migrer(db) {
       PRIMARY KEY (artiste_id, champ)
     );
   `);
+
+  // 1g. Étape « Certificat » du suivi (demande du 2026-12-05). Une vente n'est
+  //     plus terminée sans elle : sans reprise, TOUTES les ventes déjà classées
+  //     reviendraient dans les commandes en cours. On date donc l'étape pour :
+  //       - les ventes qui ont un certificat (celui de la vente ou de l'œuvre) ;
+  //       - les ventes déjà emballées, envoyées ou livrées — l'étape est derrière.
+  //     Une vente payée, pas encore emballée et sans certificat reste « à
+  //     produire » : c'est le rappel voulu.
+  //     ⚠ Marquée dans `meta` et non par PRAGMA user_version : ce compteur est
+  //     partagé avec migrer-photos.js (VERSION_PHOTOS = 4), qui tourne APRÈS et
+  //     se croirait faite si on le dépassait ici.
+  if (!db.prepare("SELECT 1 FROM meta WHERE cle = 'reprise_certificat_date'").get()) {
+    db.exec('BEGIN');
+    try {
+      const r = db.prepare(`
+        UPDATE ventes SET certificat_date = COALESCE(
+          (SELECT MIN(c.date_delivrance) FROM certificats c
+            WHERE c.vente_id = ventes.id OR c.oeuvre_id = ventes.oeuvre_id),
+          emballage_date, envoi_date, livraison_date)
+        WHERE certificat_date IS NULL
+          AND (EXISTS (SELECT 1 FROM certificats c
+                        WHERE c.vente_id = ventes.id OR c.oeuvre_id = ventes.oeuvre_id)
+               OR emballage_date IS NOT NULL OR envoi_date IS NOT NULL OR livraison_date IS NOT NULL)
+      `).run();
+      db.prepare("INSERT INTO meta (cle, valeur) VALUES ('reprise_certificat_date', datetime('now'))").run();
+      db.exec('COMMIT');
+      if (r.changes) console.log(`Migration : étape « Certificat » datée sur ${r.changes} vente(s) existante(s).`);
+    } catch (err) {
+      db.exec('ROLLBACK');
+      throw err;
+    }
+  }
 
   // 2. Backfill : artistes.numero_taxes (TPS unique) → artistes.numeros_taxes (liste JSON)
   const colsArtistes = db.prepare(`PRAGMA table_info(artistes)`).all().map((c) => c.name);

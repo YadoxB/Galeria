@@ -17,6 +17,31 @@
 // La plus récente EN PREMIER.
 export const VERSIONS = [
   {
+    version: '0.33.0',
+    diapos: [
+      {
+        titre: 'Le certificat, une étape du Suivi',
+        texte: "Entre <b>Paiement</b> et <b>Emballage</b>, une nouvelle étape&nbsp;: <b>Certificat</b>. Elle se coche <b>toute seule</b> quand vous produisez le certificat de la vente, ou sa pochette. Pour un certificat fait à la main, cochez-la vous-même. Les ventes déjà emballées, envoyées ou terminées sont déjà marquées faites.",
+      },
+      {
+        titre: '«\u00a0À expédier\u00a0»\u00a0: seulement quand tout est prêt',
+        texte: "En haut du Suivi, une œuvre ne compte dans <b>À expédier</b> que si elle est <b>payée, certifiée et emballée</b>. Une nouvelle tuile, <b>Certificats à produire</b>, compte les ventes payées qui attendent leur certificat.",
+      },
+      {
+        titre: 'Le numéro de l’œuvre dans le Suivi',
+        texte: "Chaque commande affiche maintenant le <b>numéro de l'œuvre</b>, devant le nom de l'artiste. Tapez-le dans la <b>recherche</b> du Suivi pour retrouver une commande.",
+      },
+      {
+        titre: 'Œuvres sur papier\u00a0: plus de cadre retiré',
+        texte: "Pour une <b>œuvre sur papier</b>, un <b>fusain</b> ou une <b>aquarelle</b>, la facture de l'artiste ne retire plus les 2&nbsp;$ de cadre, et le calculateur de prix ne les ajoute plus. Galeria les reconnaît au <b>support «&nbsp;Papier&nbsp;»</b> ou au <b>médium</b> inscrit sur la fiche de l'œuvre.",
+      },
+      {
+        titre: 'Réservée et «\u00a0Disponible en galerie seulement\u00a0»',
+        texte: "Une œuvre <b>réservée</b> que le site montre <b>Disponible en galerie seulement</b> ne ressort plus dans <b>Site web → Comparer</b>&nbsp;: elle est en ordre. Une réservée qu'on peut encore acheter en ligne continue d'y ressortir.",
+      },
+    ],
+  },
+  {
     version: '0.32.0',
     diapos: [
       {

@@ -71,11 +71,16 @@ export const STATUTS = {
 // Comparaison avec le site : une œuvre réservée encore en vente là-bas. La
 // correction se fait SUR LE SITE (Galeria n'y écrit pas) — même phrase sur la
 // page Site web et dans la comparaison lancée depuis la fiche. HTML constant.
-export const CONSIGNE_RESERVEE = "Réservée dans Galeria, mais encore en vente sur le site : marquez-la <b>épuisée</b> sur le site le temps de la réservation.";
+// « Disponible en galerie seulement » est le geste de la galerie (2026-11-28) ;
+// « épuisée » règle l'écart aussi. Voir estEnGalerieSeulement (woocommerce.js).
+export const CONSIGNE_RESERVEE = "Réservée dans Galeria, mais encore en vente sur le site : mettez-la <b>Disponible en galerie seulement</b> sur le site (ou épuisée) le temps de la réservation.";
 
 // ===== Le cycle d'une vente, en deux groupes =====
 //
-// POUR LE CLIENT : paiement, emballage, envoi, livraison.
+// POUR LE CLIENT : paiement, certificat, emballage, envoi, livraison.
+// Le certificat (2026-12, demande de Joanne) se coche à la main ET tout seul
+// quand Galeria en produit un pour la vente — voir daterEtapeCertificat dans
+// src/db/mutations.js.
 // CÔTÉ GALERIE (2026-09-10) : trois tâches qui s'oubliaient, dont deux défont
 // ce que la préparation avait fait — créée dans Sage → rendue inactive ;
 // publiée sur le site → retirée de la synchronisation Google — et le règlement
@@ -106,7 +111,11 @@ export const ETAPES_GALERIE = [
 ];
 
 export const clientServi = (v) => !!v && v.paiement_statut === 'recu'
+  && !!v.certificat_date
   && !!v.emballage_date && !!v.envoi_date && !!v.livraison_date;
+// Icône de l'étape « Certificat » (une médaille et son ruban) : la même sur la
+// page Suivi et dans les commandes de l'accueil.
+export const ICO_CERTIFICAT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.5 12.9 17 22l-5-3-5 3 1.5-9.1"/></svg>';
 export const galerieReglee = (v) => !!v && ETAPES_GALERIE.every((e) => !!v[`${e.cle}_date`]);
 
 // Une vente est TERMINÉE quand le client a tout reçu ET que la galerie a fait

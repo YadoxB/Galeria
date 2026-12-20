@@ -1,7 +1,7 @@
 # État du projet Galeria — Sauvegarde de session
 
 > Document à lire en début de nouvelle conversation, après `CLAUDE.md`, pour reprendre le projet là où il en est.
-> Date de cette sauvegarde : 2026-11-27 (**0.32.0 publiée le 2026-11-27** : la demande n° 6 de Joanne — réservée en rouge, vendues repérables, « M.A.J. site » — avec la fiche d'artiste réorganisée et des boutons plus calmes sur les fiches).
+> Date de cette sauvegarde : 2026-12-19 (**0.32.0 publiée le 2026-11-27**. Trois signalements de Joanne depuis — demandes n° 7, 8 et 9 : **codées et vérifiées au banc le 19 déc., non commitées, à publier en 0.33.0**).
 >
 > **Tableau de bord du chantier** (signalements des parents + étapes restantes) :
 > <https://claude.ai/artifact/2fBkxU3MEnkZwQHj5Vv2Kz>. Les signalements y arrivent seuls
@@ -20,7 +20,9 @@ seul commit de documentation qui écrit ces lignes. Publiée sur GitHub Releases
 ⚠ Le paquet contient aussi `gabarits/actifs/splash-galeria BU.png`, une copie de secours **non
 suivie** par git qui traînait dans le dossier principal : `gabarits/**/*` l'a ramassée. Sans effet
 sur l'app ; déplacée le 2026-11-27, à la demande de Dave, dans `F:\Galerie\Automatisation\Anciens docs\`,
-donc absente de la prochaine version. **Rien n'est en attente de publication.** Quatre diapos attendent les parents à
+donc absente de la prochaine version. **En attente de publication : les demandes n° 7, 8 et 9 (0.33.0)**, dans la branche
+`claude/galeria-nouvelle-demande-294e6c`, non commitées ; leur « Quoi de neuf » est écrit (cinq
+diapos, `package.json` encore à 0.32.0). Quatre diapos attendent les parents à
 l'ouverture, plus celles des versions qu'ils n'ont pas encore ouvertes. Depuis un worktree,
 `npm --prefix F:/Galerie/Automatisation/GalerieApp run release` lance la publication dans le dossier
 principal, le seul qui a `node_modules`, sur `master` déjà avancé et poussé.
@@ -40,6 +42,72 @@ le bloc « Aperçu du catalogue » qui déborde à 1180 px :
 | 4 | **Galeria sur plusieurs ordinateurs ?** (8 oct.) — **mise de côté par Dave le 12 nov.** | Dave | Recommandation laissée : Galeria seulement sur le portable |
 | 5 | **Cote « prix fixe »** (1er nov., fiche de Pamela Comeau) — **publiée, 0.31.0** (`demos/cote-fixe.html`) | Claude | Fait |
 | 6 | **Réservée en rouge, vendues repérables, « M.A.J. site »** (Joanne, 25 nov.) — **publiée, 0.32.0** (`demos/pastille-reservee.html`, `demos/oeuvres-vendues.html`, `demos/artiste-entete.html`, `demos/artiste-actions.html`, `demos/oeuvre-actions.html`) | Claude | Fait |
+| 7 | **Réservée « en galerie seulement » hors comparaison ; pas de cadre pour les œuvres sur papier** (Joanne, 28 nov.) — **codée le 19 déc., à publier en 0.33.0** | Dave | Essayer, puis publier |
+| 8 | **Suivi : étape « Certificat »** entre Paiement et Emballage, tuiles d'expédition dans l'ordre (Joanne, 5 déc.) — **codée le 19 déc., à publier en 0.33.0** (`demos/suivi-certificat.html`) | Dave | Essayer, puis publier |
+| 9 | **Suivi : numéro de l'œuvre** sur les commandes (Joanne, 10 déc.) — **codée le 19 déc.** (variante B de Dave : devant l'artiste) | Dave | Essayer, puis publier |
+
+**7, 8, 9 — ce qui est FAIT (2026-12-19, non commité) et comment c'est vérifié :**
+
+- **Vérifié** : règle du cadre, 109 contrôles (les deux fichiers miroirs comparés au texte ; quatre
+  sabotages détectés) ; comparaison, 25 contrôles sur le vrai `comparerSiteEtApp` extrait de
+  `main.js` (trois sabotages détectés) ; contre la vraie boutique publique, lecture seule : 38
+  produits « en galerie seulement » reconnus, et les 16 œuvres des types papier/fusain/aquarelle
+  du site présentes dans la base sont toutes reconnues sans cadre, aucune fiche « Tableaux »
+  prise à tort. Au banc, vraie app sur une copie isolée avec neuf ventes fictives semées dans
+  l'ANCIEN schéma : reprise (7 ventes datées sur 9, non rejouée au second lancement, aucune
+  vente classée revenue), 17 contrôles d'écriture par `window.api`, clics dans le Suivi, fiche
+  de vente (suppression d'un certificat par son bouton), accueil et rapport, de 1024 à 1920 px.
+- ⚠ **Pas vérifié** : la lecture des attributs par l'API **v3** (avec clés) contre la vraie
+  boutique — Dave n'a pas de clés ; la forme v3 (`attributes[].options`) est celle de la
+  documentation WooCommerce, la forme publique (`terms[].name`) est celle essayée. Le rapport
+  **imprimé** (PDF) n'a pas été produit. La **base des parents** : une œuvre sur papier dont le
+  support est vide ne sera pas reconnue.
+- **Ajouté en chemin, non demandé** : l'accueil débordait (voir plus bas) ; les deux rangées de
+  ronds côte à côte en page étroite ; `.suivi-ico.artistes`.
+- ⚠ **Changement de comportement à dire à Dave** : le calculateur n'ajoute plus les 2 $ à une
+  sculpture ni à une reproduction quand une cote ordinaire s'applique (`calculerPrixSuggere` ne
+  regardait `estEncadrable` que pour la cote « fixe » ; la facture ne retirait déjà rien).
+
+**Le détail des décisions :**
+
+- **7-A, comparaison** : le site marque ces œuvres par l'attribut de produit « Disponibilité =
+  Disponible en galerie seulement » (37 produits le 17 déc. ; en stock, mais non achetables en
+  ligne : `is_purchasable: false` dans l'API publique `wc/store/v1`). `comparerSiteEtApp` ne lit
+  aujourd'hui que `stock_status` ; l'API v3 ne demande pas les attributs (`CHAMPS_PRODUIT_V3`).
+  Règle : réservée + « en galerie seulement » = en ordre ; réservée + achetable en ligne = écart.
+- **7-B, cadre** : les types nommés par Joanne (Œuvre sur papier, Reproduction sur papier, Fusain,
+  Aquarelle) sont ceux DU SITE. Dans Galeria, `type` ne vaut que Peinture (478), Sculpture (35) ou
+  Reproduction (24) : `TYPES_SITE` range le papier, le fusain et l'aquarelle sous « Peinture ».
+  Règle acceptée : pas de supplément quand le **support** contient « papier » ou que le **médium**
+  est Fusain ou Aquarelle, dans `estEncadrable` des DEUX fichiers miroirs (`src/prix-cadre.js`,
+  facture artiste, et `src/app/calcul-prix.js`, calculateur) — sinon le calculateur ajouterait un
+  cadre que la facture ne retire plus. Dans la base de Dave, aucune œuvre sur papier n'a de cote
+  applicable : la règle ne change aucun montant existant chez lui ; **à vérifier chez les parents**.
+- **8, étape Certificat** : nouvelle colonne `ventes.certificat_date`, posée seule quand un
+  certificat est produit pour la vente (`daterEtapeCertificat`, `mutations.js`), cochable à la
+  main ; supprimer le dernier certificat la remet à faire. Reprise `1g` de `migrations.js` : les
+  ventes déjà emballées, envoyées ou terminées reçoivent la date, pour qu'aucune ne revienne en
+  cours. ⚠ Marquée dans `meta` (`reprise_certificat_date`), PAS par `PRAGMA user_version` : ce
+  compteur est partagé avec `migrer-photos.js` (version 4), qui tourne après. ⚠ `clientServi`
+  (`commun.js`) et `VENTE_EN_COURS_SQL` (`requetes.js`) doivent changer ENSEMBLE. Tuiles : chacune
+  attend les étapes d'avant (« À expédier » = payée, certifiée, emballée), plus « Certificats à
+  produire ». Touche aussi la fiche de vente, l'accueil, le rapport imprimé, le tutoriel et l'aide.
+- **8, mise en page** (mesurée dans la démo, à la largeur réelle de la page : fenêtre − 250 px de
+  barre − 96 px de marges) : cinq ronds font 420 px. À 1366 px de fenêtre il reste 174 px au titre
+  et 124 px au client → facture et date sur DEUX lignes. À 1024 px, les ronds passent sous le
+  titre (colonne de fin `minmax(156px, auto)`, sinon les clients ne s'alignent plus). La règle
+  étroite devient une requête de conteneur (`container: suivi`, seuil 930 px) et remplace le
+  `@media (max-width: 1200px)` de la section Suivi.
+- **Accueil** (trouvé au banc) : la carte « Commandes non complétées » ne laisse que 165 à
+  300 px aux ronds entre 1101 et 1540 px de fenêtre ; à 60 px l'étape, cinq étapes débordaient
+  (quatre aussi sous 1360 px). `.commande-stepper-cycle` : étapes souples, libellé entier, puis
+  9,5 px, puis abrégé (`lbl-court`). ⚠ Dans le bloc `@container`, garder le même poids de
+  sélecteur que la règle qui cache `.lbl-court`, sinon les abrégés ne s'affichent jamais.
+- **Au passage** : `.suivi-ico.artistes` n'a jamais été stylée (tuile « Artistes à payer » sans
+  carré de couleur) — corrigée.
+- ⚠ **Piège d'outillage** : Electron 42 quitte sans un mot (code 127) quand un argument de la
+  ligne de commande a la forme d'une adresse (`file://…`, `about:blank`). Les scripts de capture
+  reçoivent un CHEMIN et appellent `loadFile`.
 
 **6. Réservée en rouge — ce qui est fait (2026-11-27, publié en 0.32.0) :**
 

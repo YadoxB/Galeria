@@ -466,12 +466,13 @@ function ventesRecentes(limite = 6) {
 // deux doivent rester d'accord.
 //
 // Depuis le 2026-09-10, une vente n'est terminée que lorsque le CLIENT a tout
-// reçu (paiement, emballage, envoi, livraison) ET que la GALERIE a fait ses
+// reçu (paiement, certificat, emballage, envoi, livraison) ET que la GALERIE a fait ses
 // trois tâches (inactive dans Sage, retirée de la synchronisation Google,
 // artiste payé) — décision de Dave : la vente reste en suivi tant que
 // l'artiste n'est pas payé, c'est l'effet de rappel recherché.
 const VENTE_EN_COURS_SQL = `(
   v.paiement_statut IS NULL OR v.paiement_statut <> 'recu'
+  OR v.certificat_date IS NULL
   OR v.emballage_date IS NULL OR v.envoi_date IS NULL OR v.livraison_date IS NULL
   OR v.sage_inactif_date IS NULL OR v.google_retire_date IS NULL OR v.artiste_paye_date IS NULL
 )`;
@@ -484,7 +485,7 @@ function commandesNonCompletees(limite = 10) {
     SELECT v.id, v.date_vente, v.numero_facture,
            v.prix_vente, v.tps, v.tvq,
            v.paiement_statut, v.paiement_date,
-           v.emballage_date, v.envoi_date, v.livraison_date,
+           v.certificat_date, v.emballage_date, v.envoi_date, v.livraison_date,
            v.sage_inactif_date, v.google_retire_date, v.artiste_paye_date,
            o.titre AS oeuvre_titre, o.image_path, o.numero_inventaire,
            TRIM(COALESCE(a.prenom || ' ', '') || a.nom) AS artiste_nom,
@@ -555,7 +556,7 @@ function ventesSuivi() {
     SELECT v.id, v.date_vente, v.numero_facture,
            v.prix_vente, v.tps, v.tvq,
            v.paiement_statut, v.paiement_date,
-           v.emballage_date, v.envoi_date, v.livraison_date,
+           v.certificat_date, v.emballage_date, v.envoi_date, v.livraison_date,
            v.sage_inactif_date, v.google_retire_date, v.artiste_paye_date,
            v.a_classer,
            o.titre AS oeuvre_titre, o.image_path, o.numero_inventaire,
@@ -678,7 +679,7 @@ function rapportJournalier(dateISO) {
   `).all();
   const ventesEnCours = db.prepare(`
     SELECT v.id, v.numero_facture, v.prix_vente, v.date_vente,
-           v.paiement_statut, v.emballage_date, v.envoi_date, v.livraison_date,
+           v.paiement_statut, v.certificat_date, v.emballage_date, v.envoi_date, v.livraison_date,
            v.sage_inactif_date, v.google_retire_date, v.artiste_paye_date,
            o.titre AS oeuvre_titre,
            TRIM(COALESCE(a.prenom || ' ', '') || a.nom) AS artiste_nom,

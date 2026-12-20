@@ -514,7 +514,7 @@ export async function rendreOutils(contenu) {
       zoneResultat.innerHTML = `
         <div class="prix-suggere prix-suggere-actif">
           <div class="prix-suggere-entete">
-            <span class="prix-suggere-libelle">Prix courant (encadré)</span>
+            <span class="prix-suggere-libelle">Prix courant (${res.sans_cadre ? 'sans cadre' : 'encadré'})</span>
             <span class="prix-suggere-valeur">${courant.toLocaleString('fr-CA')} $</span>
           </div>
           <p class="prix-suggere-formule">Format : <strong>${ech(taille)}</strong> · Cote utilisée : ${ech(res.cote.medium)} / ${ech(res.cote.taille)}, prix fixé par l'artiste.</p>
@@ -527,12 +527,12 @@ export async function rendreOutils(contenu) {
     zoneResultat.innerHTML = `
       <div class="prix-suggere prix-suggere-actif">
         <div class="prix-suggere-entete">
-          <span class="prix-suggere-libelle">Prix courant (encadré)</span>
+          <span class="prix-suggere-libelle">Prix courant (${res.sans_cadre ? 'sans cadre' : 'encadré'})</span>
           <span class="prix-suggere-valeur">${res.prix_courant.toLocaleString('fr-CA')} $</span>
         </div>
         <p class="prix-suggere-formule">Format : <strong>${ech(taille)}</strong> · Cote utilisée : ${ech(res.cote.medium)} / ${ech(res.cote.taille)} à ${res.cote.prix_pref} ${res.cote.unite === 'carre' ? '$/po²' : '$/po lin'}.</p>
         <p class="prix-suggere-formule">${ech(res.formule_preferentiel)}<br>${ech(res.formule_courant)}</p>
-        <p class="prix-suggere-formule">Préférentiel (sans cadre) : <strong>${res.prix_preferentiel.toLocaleString('fr-CA')} $</strong></p>
+        ${res.sans_cadre ? '' : `<p class="prix-suggere-formule">Préférentiel (sans cadre) : <strong>${res.prix_preferentiel.toLocaleString('fr-CA')} $</strong></p>`}
       </div>
     `;
   }
