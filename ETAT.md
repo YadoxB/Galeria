@@ -1,7 +1,7 @@
 # État du projet Galeria — Sauvegarde de session
 
 > Document à lire en début de nouvelle conversation, après `CLAUDE.md`, pour reprendre le projet là où il en est.
-> Date de cette sauvegarde : 2026-12-19 (**0.32.0 publiée le 2026-11-27**. Trois signalements de Joanne depuis — demandes n° 7, 8 et 9 : **codées et vérifiées au banc le 19 déc., non commitées, à publier en 0.33.0**).
+> Date de cette sauvegarde : 2026-12-19 (**0.32.0 publiée le 2026-11-27**. Trois signalements de Joanne depuis — demandes n° 7, 8 et 9 : **codées et vérifiées au banc le 19 déc., commitées sur la branche (`1f85d7b`), à publier en 0.33.0**).
 >
 > **Tableau de bord du chantier** (signalements des parents + étapes restantes) :
 > <https://claude.ai/artifact/2fBkxU3MEnkZwQHj5Vv2Kz>. Les signalements y arrivent seuls
@@ -21,7 +21,7 @@ seul commit de documentation qui écrit ces lignes. Publiée sur GitHub Releases
 suivie** par git qui traînait dans le dossier principal : `gabarits/**/*` l'a ramassée. Sans effet
 sur l'app ; déplacée le 2026-11-27, à la demande de Dave, dans `F:\Galerie\Automatisation\Anciens docs\`,
 donc absente de la prochaine version. **En attente de publication : les demandes n° 7, 8 et 9 (0.33.0)**, dans la branche
-`claude/galeria-nouvelle-demande-294e6c`, non commitées ; leur « Quoi de neuf » est écrit (cinq
+`claude/galeria-nouvelle-demande-294e6c`, commitées (`1f85d7b`), non publiées ; leur « Quoi de neuf » est écrit (cinq
 diapos, `package.json` encore à 0.32.0). Quatre diapos attendent les parents à
 l'ouverture, plus celles des versions qu'ils n'ont pas encore ouvertes. Depuis un worktree,
 `npm --prefix F:/Galerie/Automatisation/GalerieApp run release` lance la publication dans le dossier
@@ -46,7 +46,7 @@ le bloc « Aperçu du catalogue » qui déborde à 1180 px :
 | 8 | **Suivi : étape « Certificat »** entre Paiement et Emballage, tuiles d'expédition dans l'ordre (Joanne, 5 déc.) — **codée le 19 déc., à publier en 0.33.0** (`demos/suivi-certificat.html`) | Dave | Essayer, puis publier |
 | 9 | **Suivi : numéro de l'œuvre** sur les commandes (Joanne, 10 déc.) — **codée le 19 déc.** (variante B de Dave : devant l'artiste) | Dave | Essayer, puis publier |
 
-**7, 8, 9 — ce qui est FAIT (2026-12-19, non commité) et comment c'est vérifié :**
+**7, 8, 9 — ce qui est FAIT (2026-12-19, commité `1f85d7b`, non publié) et comment c'est vérifié :**
 
 - **Vérifié** : règle du cadre, 109 contrôles (les deux fichiers miroirs comparés au texte ; quatre
   sabotages détectés) ; comparaison, 25 contrôles sur le vrai `comparerSiteEtApp` extrait de
