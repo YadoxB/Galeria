@@ -10,6 +10,8 @@ identifiants.
 
 ## [Non publié]
 
+## [0.33.0] — 2026-12-26
+
 ### Ajouté
 
 - **Étape « Certificat » dans le suivi d'une vente** (signalement de Joanne du 2026-12-05), entre
