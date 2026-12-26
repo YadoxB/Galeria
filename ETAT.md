@@ -1,7 +1,7 @@
 # État du projet Galeria — Sauvegarde de session
 
 > Document à lire en début de nouvelle conversation, après `CLAUDE.md`, pour reprendre le projet là où il en est.
-> Date de cette sauvegarde : 2026-12-19 (**0.32.0 publiée le 2026-11-27**. Trois signalements de Joanne depuis — demandes n° 7, 8 et 9 : **codées et vérifiées au banc le 19 déc., commitées sur la branche (`1f85d7b`), à publier en 0.33.0**).
+> Date de cette sauvegarde : 2026-12-26 (**0.33.0 publiée le 2026-12-26** : les demandes n° 7, 8 et 9 de Joanne — étape « Certificat » dans le Suivi, numéro de l'œuvre, papier sans cadre, réservée « en galerie seulement »).
 >
 > **Tableau de bord du chantier** (signalements des parents + étapes restantes) :
 > <https://claude.ai/artifact/2fBkxU3MEnkZwQHj5Vv2Kz>. Les signalements y arrivent seuls
@@ -12,27 +12,31 @@
 
 ---
 
-## ▶ Reprise — par où commencer (préparé le 2026-11-27)
+## ▶ Reprise — par où commencer (préparé le 2026-12-26)
 
-**✅ Dernière version PUBLIÉE : v0.32.0 (2026-11-27).** Tag `v0.32.0` = `8fe8b47`, suivi du
+**✅ Dernière version PUBLIÉE : v0.33.0 (2026-12-26).** Tag `v0.33.0` = `b57c76e`, suivi du
 seul commit de documentation qui écrit ces lignes. Publiée sur GitHub Releases avec `latest.yml`
-— auto-update actif ; le paquet construit a été comparé au tag (108 fichiers, aucun écart).
-⚠ Le paquet contient aussi `gabarits/actifs/splash-galeria BU.png`, une copie de secours **non
-suivie** par git qui traînait dans le dossier principal : `gabarits/**/*` l'a ramassée. Sans effet
-sur l'app ; déplacée le 2026-11-27, à la demande de Dave, dans `F:\Galerie\Automatisation\Anciens docs\`,
-donc absente de la prochaine version. **En attente de publication : les demandes n° 7, 8 et 9 (0.33.0)**, dans la branche
-`claude/galeria-nouvelle-demande-294e6c`, commitées (`1f85d7b`), non publiées ; leur « Quoi de neuf » est écrit (cinq
-diapos, `package.json` encore à 0.32.0). Quatre diapos attendent les parents à
-l'ouverture, plus celles des versions qu'ils n'ont pas encore ouvertes. Depuis un worktree,
+— auto-update actif. Vérifié après coup : l'empreinte de `latest.yml` est celle de l'installateur
+construit ; le paquet a été comparé au tag (108 fichiers, aucun écart, aucun fichier étranger —
+la copie de secours `splash-galeria BU.png` de la 0.32.0 n'y est plus) ; la base vide embarquée
+a bien la colonne `ventes.certificat_date`. Cinq diapos attendent les parents à l'ouverture, plus
+celles des versions qu'ils n'ont pas encore ouvertes. Depuis un worktree,
 `npm --prefix F:/Galerie/Automatisation/GalerieApp run release` lance la publication dans le dossier
 principal, le seul qui a `node_modules`, sur `master` déjà avancé et poussé.
 
-### 🟦 PAR OÙ COMMENCER — au 2026-11-27
+**À faire essayer chez les parents (rien de tout ça n'a pu être vérifié ici) :** dans Site web →
+Comparer, une œuvre réservée « Disponible en galerie seulement » ne doit plus sortir (lecture
+avec clés, API v3) ; le rapport imprimé avec la colonne « Certificat » ; une œuvre sur papier dont
+le champ Support est vide n'est pas reconnue comme telle (le remplir) ; au premier lancement, les
+ventes déjà emballées, envoyées ou terminées doivent avoir l'étape Certificat cochée.
+
+### 🟦 PAR OÙ COMMENCER — au 2026-12-26
 
 Les demandes viennent du tableau de bord du chantier (lien en tête de ce fichier), où chaque
-demande a son étape. La n° 6 est publiée dans la 0.32.0 ; la n° 4 est mise de côté. Pistes
-notées, non demandées : les boutons de la fiche d'exposition (Supprimer rouge encore en vue) et
-le bloc « Aperçu du catalogue » qui déborde à 1180 px :
+demande a son étape. Les n° 7, 8 et 9 sont publiées dans la 0.33.0 ; la n° 4 est mise de côté ;
+**aucune demande n'est en attente**. Pistes notées, non demandées : les boutons de la fiche
+d'exposition (Supprimer rouge encore en vue) et le bloc « Aperçu du catalogue » qui déborde à
+1180 px :
 
 | # | Demande | Qui | Pourquoi cet ordre |
 |---|---|---|---|
@@ -42,11 +46,11 @@ le bloc « Aperçu du catalogue » qui déborde à 1180 px :
 | 4 | **Galeria sur plusieurs ordinateurs ?** (8 oct.) — **mise de côté par Dave le 12 nov.** | Dave | Recommandation laissée : Galeria seulement sur le portable |
 | 5 | **Cote « prix fixe »** (1er nov., fiche de Pamela Comeau) — **publiée, 0.31.0** (`demos/cote-fixe.html`) | Claude | Fait |
 | 6 | **Réservée en rouge, vendues repérables, « M.A.J. site »** (Joanne, 25 nov.) — **publiée, 0.32.0** (`demos/pastille-reservee.html`, `demos/oeuvres-vendues.html`, `demos/artiste-entete.html`, `demos/artiste-actions.html`, `demos/oeuvre-actions.html`) | Claude | Fait |
-| 7 | **Réservée « en galerie seulement » hors comparaison ; pas de cadre pour les œuvres sur papier** (Joanne, 28 nov.) — **codée le 19 déc., à publier en 0.33.0** | Dave | Essayer, puis publier |
-| 8 | **Suivi : étape « Certificat »** entre Paiement et Emballage, tuiles d'expédition dans l'ordre (Joanne, 5 déc.) — **codée le 19 déc., à publier en 0.33.0** (`demos/suivi-certificat.html`) | Dave | Essayer, puis publier |
-| 9 | **Suivi : numéro de l'œuvre** sur les commandes (Joanne, 10 déc.) — **codée le 19 déc.** (variante B de Dave : devant l'artiste) | Dave | Essayer, puis publier |
+| 7 | **Réservée « en galerie seulement » hors comparaison ; pas de cadre pour les œuvres sur papier** (Joanne, 28 nov.) — **publiée, 0.33.0** | Claude | Fait |
+| 8 | **Suivi : étape « Certificat »** entre Paiement et Emballage, tuiles d'expédition dans l'ordre (Joanne, 5 déc.) — **publiée, 0.33.0** (`demos/suivi-certificat.html`) | Claude | Fait |
+| 9 | **Suivi : numéro de l'œuvre** sur les commandes (Joanne, 10 déc.) — **publiée, 0.33.0** (variante B de Dave : devant l'artiste) | Claude | Fait |
 
-**7, 8, 9 — ce qui est FAIT (2026-12-19, commité `1f85d7b`, non publié) et comment c'est vérifié :**
+**7, 8, 9 — ce qui est FAIT (codé le 2026-12-19, commit `1f85d7b`, publié dans la 0.33.0) et comment c'est vérifié :**
 
 - **Vérifié** : règle du cadre, 109 contrôles (les deux fichiers miroirs comparés au texte ; quatre
   sabotages détectés) ; comparaison, 25 contrôles sur le vrai `comparerSiteEtApp` extrait de
@@ -64,7 +68,7 @@ le bloc « Aperçu du catalogue » qui déborde à 1180 px :
   support est vide ne sera pas reconnue.
 - **Ajouté en chemin, non demandé** : l'accueil débordait (voir plus bas) ; les deux rangées de
   ronds côte à côte en page étroite ; `.suivi-ico.artistes`.
-- ⚠ **Changement de comportement à dire à Dave** : le calculateur n'ajoute plus les 2 $ à une
+- ⚠ **Changement de comportement, dit à Dave le 19 déc. et parti dans la 0.33.0 sans objection** : le calculateur n'ajoute plus les 2 $ à une
   sculpture ni à une reproduction quand une cote ordinaire s'applique (`calculerPrixSuggere` ne
   regardait `estEncadrable` que pour la cote « fixe » ; la facture ne retirait déjà rien).
 
